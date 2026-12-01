@@ -92,6 +92,30 @@ No column holds a phone number, an account number, an email or a payment detail.
 - Every other table has no policy, so only server code with the service role can read it.
 - All writes run on the server after zod validation, rate limits, room checks and the guard. The server takes `user_id` from the verified session, never from the request body.
 
+### 4.3.1 How other friends' data reaches phones and the projector
+
+Phones can only read their own rows, so everything about other friends travels through two database functions. Only the server (service role) can call them; browsers get "permission denied". Each function returns a fixed list of fields:
+
+| # | Function | Who gets it | Fields returned |
+|---|---|---|---|
+| 1 | `room_public_state(room)` | Phones (via the phone state endpoint) and the projector (via the host snapshot endpoint) | Trip setup, room code, open or closed, expiry, version. For each **approved** friend: first name, emoji, paid amount, last method label, in join order. |
+| 2 | `room_pending_friends(room)` | Host snapshot only | For each pending name: friend row id (for the approve and hide buttons), first name, emoji, guard label, join time. |
+
+**No device ids or auth ids leave the database through either function.** Friends' row ids go only to the host and never to phones. The server computes each friend's share and status (paid, partly paid, owes) from these amounts with `lib/money` before answering, so phones get first name, emoji, status and amounts. Tests on local Supabase check the exact key lists and that no auth id or friend id appears in the phone payload.
+
+**Phone state endpoint** (`GET /api/rooms/<code>/state`):
+1. The server reads the caller's own friend row with the caller's own session. RLS decides what is visible; no row means "not in this room".
+2. It answers "not modified" when the room version has not changed.
+3. Otherwise it calls `room_public_state` and adds the caller's own share and owed amount.
+
+**Projector:**
+1. Every change bumps `rooms.version`, and a trigger sends a payload-free `changed` ping on `room:<realtime_topic>`.
+2. The topic is a random 64-character value that only the host page receives.
+3. The host page then calls the host snapshot endpoint, which checks the host session and returns `room_public_state` plus `room_pending_friends` and the Engineer view data.
+4. Even if someone guessed the topic, they would receive only a version number.
+5. Pings are only a hint to refetch. The host page debounces refetches to at most one every 500 ms, and it fetches once as soon as it subscribes, because a cold Realtime server can miss the first ping.
+6. Rate-limit events do not bump the version, so a flood of rejected requests causes no flood of pings.
+
 ### 4.4 Live updates
 
 - **Projector:** a database trigger sends a payload-free "changed" ping on a Realtime broadcast channel named after the room's random topic. The host page then fetches a fresh snapshot from a host-only endpoint. Target: under one second from a phone's tap to the projector. If the channel drops, the host page polls every 5 seconds and shows "Reconnecting".

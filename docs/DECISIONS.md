@@ -82,3 +82,25 @@ One line per decision and why. Newest at the bottom.
   - It is calm and confident, and far from the purple "AI startup" look.
   - Status uses text labels, not just colour.
   - Final values and a full contrast table come in the design-system slice.
+
+## Process exceptions
+
+- **Temporary CI exception (owner's decision, Prompt 4).** While GitHub Actions is blocked by a billing lock on the owner's account, a PR may merge when local lint, typecheck, test and build pass (real output in the PR) and the Vercel preview builds. Once Actions is unlocked, CI is re-run on `main` and on every PR merged under the exception (#2 onwards), and any failure is fixed before the next slice. GitHub Support ticket #5083746 was opened at 2:57 PM PKT to remove the billing lock.
+- **The motion reviewer agent may use Read, Grep, Glob and the read-only MCP resource tool, nothing that writes.** It needs the MCP tool to read Motion's audit guide; the owner approved it as read-only.
+
+## Database
+
+- **Write logic that must be atomic lives in Postgres.** Payments use `record_payment` with a per-friend advisory lock. The 60-friend cap and closed-room checks are triggers that lock the room row. Two serverless instances racing cannot both win.
+- **Database errors use short stable messages (`room_full`, `room_closed`, `friend_hidden`, `not_your_row`).** The server maps them to designed states and blocked events; nothing raw reaches a screen.
+- **Room codes are unique only among open rooms.** Codes are reused after a room closes; 4 digits give 9,000 codes, far more than open rooms.
+- **`config.jsonc` (Supabase CLI 3.4) sets local auth: anonymous sign-ins on, 300 per hour, email provider off, sign-ups on.** Supabase docs say the GitHub integration's production deploy applies migrations only and ignores Auth settings in the config file. Production auth stays as the owner set it in the dashboard (unverified beyond the docs).
+- **Database tests (`npm run test:db`) run on local Supabase only and refuse any non-localhost URL.** CI has no database. They prove the security rules the app relies on, so they run before every schema PR.
+- **Dependabot ignores major versions until after 6 December; minor and patch updates stay on.** The first grouped update bundled Tailwind 4, TypeScript 7, ESLint 10 and lucide 1.x, each with breaking changes, days before the live workshop (ROADMAP 8).
+- **New tables, sequences and functions in `public` start with no browser grants (default privileges revoked).** A later migration that forgets RLS or adds a function cannot open a hole by default.
+- **Closed rooms refuse joining and approving, but the host can still hide a name.** "Read-only" applies to participants; the host must be able to remove an offensive name at any time.
+- **Payment checks take share locks on the room and the friend.** A close or hide that commits at the same instant can never let a payment slip in afterwards.
+- **A reused idempotency key with a different amount or method raises `idempotency_mismatch`.** Silently returning the earlier payment would hide a client bug or tampering.
+- **Rate-limit events do not bump the room version or ping the projector.** A flood of rejected requests must not become a flood of room updates; the events appear on the projector's next refresh.
+- **The database refuses long digit runs (Latin, Arabic or Urdu) and "@" in names and destinations, and caps the size of AI logs.** This is a backstop behind the app's own checks for "no personal data" and against unbounded rows.
+- **The projector ping stays on a public broadcast channel with a random 64-character topic.** A private channel would need the host to be a Supabase user, which the owner ruled out. Someone who guessed the topic could only send or receive "changed" pings, so the host page debounces refetches (at most one every 500 ms) and only ever trusts its own host-only snapshot.
+- **Concurrency is proven by tests that race real requests.** Removing either lock makes them fail: the payment race failed 3 of 3 times and the join race 2 of 3 times without its lock.

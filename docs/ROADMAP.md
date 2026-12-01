@@ -11,3 +11,4 @@ Work that is deliberately not in v1.0.0. Each item says why it waits. Cuts made 
 | 5 | Undo or edit a payment | Payments are append-only in v1 to keep idempotency and the audit trail simple. |
 | 6 | A host dashboard listing past rooms | One room per session is all the workshop needs. |
 | 7 | Push or WhatsApp nudges | The nudge is deliberately text only, and sending messages would need personal data. |
+| 8 | Upgrade Tailwind 4, TypeScript 7, ESLint 10 and lucide 1.x, then remove the major-version ignore in `.github/dependabot.yml` (after 6 December) | Each has breaking changes; not worth the risk before the live workshop. |
