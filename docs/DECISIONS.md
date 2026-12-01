@@ -268,3 +268,9 @@ The owner reviewed v1 on production and found it read as a generic dark dashboar
 - **Engineer view replaces the friends area on the projector instead of opening as a side panel.** At 1920x1080 the right column is already full, and the class should be able to read the attacks being caught from the back row.
 - **It shows only data that is already safe to project.** Blocked text is redacted when stored, guard calls store the name's length rather than the name, and request ids are shortened to 8 characters, enough to find the matching log line.
 - **The kill switch is a projector switch stored on the room (`ai_enabled`).** It takes effect on the very next join, with no redeploy. While it is off, names are stored "unchecked" and wait for the host.
+
+## Seed and cleanup (slice 10)
+
+- **The seed button works only on an empty open room, and seeded friends have no device (`user_id` null).** It is a WiFi-failure backup, not a way to pad a live room, and no phone can act as a seeded friend.
+- **`npm run seed` refuses any non-local database; production seeding happens only through the host's button.** A script must never write demo data into the live room by accident.
+- **`npm run cleanup` is a dry run unless `--yes-delete-everything` is passed.** Deleting everything after the workshop is the point, but it must never happen by accident.

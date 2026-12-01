@@ -8,6 +8,7 @@ import { log, newRequestId } from "@/lib/log/logger";
 import { adminClient } from "@/lib/supabase/admin";
 import { NotHostError, pinAttemptAllowed, pinMatches, requireHost, startHostSession } from "@/features/host/session";
 import { tripSetupSchema } from "./schemas";
+import { seedRoom } from "./seed";
 
 export type ActionResult = { ok: true } | { ok: false; error: string; fieldErrors?: Record<string, string> };
 
@@ -212,6 +213,20 @@ export async function setAiEnabled(roomId: string, enabled: boolean): Promise<Ac
     const { error } = await adminClient().from("rooms").update({ ai_enabled: enabled }).eq("id", roomId);
     if (error) throw error;
     await recordHostAction(roomId, requestId, enabled ? "ai_on" : "ai_off");
+    return { ok: true };
+  });
+}
+
+/** Seed demo room: the WiFi-failure backup. Only works on an empty, open room. */
+export async function seedDemoRoom(roomId: string): Promise<ActionResult> {
+  return hostAction("seed", async (requestId) => {
+    if (!uuid.safeParse(roomId).success) return { ok: false, error: "Unknown room." };
+    const result = await seedRoom(roomId);
+    if (!result.ok) {
+      const message = { not_empty: "Seeding only works on an empty room. Reset the room first.", closed: "The room is closed. Reset it first.", unknown_room: "Unknown room." };
+      return { ok: false, error: message[result.reason] };
+    }
+    await recordHostAction(roomId, requestId, "seed");
     return { ok: true };
   });
 }

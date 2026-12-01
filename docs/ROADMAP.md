@@ -18,3 +18,4 @@ Work that is deliberately not in v1.0.0. Each item says why it waits. Cuts made 
 | 12 | Engineer view: estimated cost per call and grouping guard and generator calls by trace | Cut at the 5:00 PM status; calls, blocked events, budget and the exact context stay. |
 | 13 | The full Playwright device matrix (7 profiles, Chromium and WebKit) | Cut at the 5:00 PM status to the minimal set (iPhone SE and a 1366 px laptop). |
 | 14 | Automated Playwright device and break-the-UI tests | Dropped for the build (Prompt 14): the owner's global hook blocks Playwright. The manual DEVICES.md checklist covers the same cases. |
+| 15 | Load test: 50 simulated phones joining and paying at once | Not in the owner's slice order for the build day (Prompt 14); 40 phones are covered by the real class plus the database race tests. |

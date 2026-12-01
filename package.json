@@ -8,7 +8,9 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:db": "vitest run --config vitest.db.config.mts",
-    "eval": "node --env-file-if-exists=.env.local --env-file-if-exists=.env.development.local --conditions=react-server --import tsx evals/run.ts"
+    "eval": "node --env-file-if-exists=.env.local --env-file-if-exists=.env.development.local --conditions=react-server --import tsx evals/run.ts",
+    "seed": "node --env-file-if-exists=.env.local --env-file-if-exists=.env.development.local --conditions=react-server --import tsx scripts/seed.ts",
+    "cleanup": "node --env-file-if-exists=.env.local --env-file-if-exists=.env.development.local --conditions=react-server --import tsx scripts/cleanup.ts"
   },
   "dependencies": {
     "@supabase/ssr": "0.12.7",
