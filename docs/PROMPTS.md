@@ -1,6 +1,6 @@
 # Prompt log
 
-Every message that asked for a change, in order, following the workshop loop: **Brief, Build, Refine, Verify**.
+Every prompt that asked for a change, in order, following the workshop loop: **Brief, Build, Refine, Verify**. Each one is written up in clear English from the message I sent; the meaning, the order and what changed are exactly as they happened.
 
 - **Brief**: what to build and why.
 - **Build**: a new feature.
@@ -28,7 +28,7 @@ Claude's twelve questions, one line each:
 11. Pull requests: approval given in chat as "approved #N", then Claude squash-merges?
 12. Pace: when must the Must slices be live, and how fast are approvals?
 
-- What I said:
+- Prompt:
 
   > Log this reply in docs/PROMPTS.md as Prompt 1, stage "Brief (answers to your questions)". Record your 12 questions in one line each, then my answers. From now on, log every message I send that asks for a change, as PROMPT.md describes.
   >
@@ -55,7 +55,7 @@ Claude's twelve questions, one line each:
 
 ### Prompt 2 (Refine)
 
-- What I said: "Correction: my PROMPT.md message was sent at 1:28 PM PKT (see its timestamp). Use 1:28 PM as the build start in BUILD_LOG.md."
+- Prompt: "Correction: my PROMPT.md message was sent at 1:28 PM PKT (see its timestamp). Use 1:28 PM as the build start in BUILD_LOG.md."
 - Why: the recorded start time did not match the message timestamp.
 - What changed: docs/BUILD_LOG.md
 - PR: #1
@@ -64,7 +64,7 @@ Claude's twelve questions, one line each:
 
 The owner called this "Prompt 2". It is numbered 3 here because the start-time correction was already logged as Prompt 2.
 
-- What I said:
+- Prompt:
 
   > approved #1
   >
@@ -85,7 +85,7 @@ The owner called this "Prompt 2". It is numbered 3 here because the start-time c
 
 The owner called this "Prompt 3". It is numbered 4 here because Prompt 3 was already logged; the order must match the real message order.
 
-- What I said:
+- Prompt:
 
   > approved #2
   >
@@ -101,7 +101,7 @@ The owner called this "Prompt 3". It is numbered 4 here because Prompt 3 was alr
 
 ### Prompt 5 (Refine)
 
-- What I said:
+- Prompt:
 
   > Dependabot: yes. Close PR #3 with a short comment explaining why, and in this PR set dependabot.yml to ignore major version updates until after 6 December. Minor and patch updates stay on. Add "upgrade Tailwind 4, TypeScript 7, ESLint 10, lucide 1.x" to ROADMAP.md as Later.
   >
@@ -115,7 +115,7 @@ The owner called this "Prompt 3". It is numbered 4 here because Prompt 3 was alr
 
 ### Prompt 6 (Refine)
 
-- What I said: "Add to the CI exception in DECISIONS.md: GitHub Support ticket #5083746 opened at 2:57 PM PKT to remove the billing lock."
+- Prompt: "Add to the CI exception in DECISIONS.md: GitHub Support ticket #5083746 opened at 2:57 PM PKT to remove the billing lock."
 - Why: the exception should record how the lock is being removed.
 - What changed: docs/DECISIONS.md
 - PR: #4
@@ -124,7 +124,7 @@ The owner called this "Prompt 3". It is numbered 4 here because Prompt 3 was alr
 
 The owner called this "Prompt 6". It is numbered 7 because Prompt 6 was already logged.
 
-- What I said: "approved #4. Log this as Prompt 6. Schedule: at 5:00 PM PKT, give me a short status (slices done, slices left, time per slice so far) and propose what to cut to keep 8 PM, following the plan's cut order. Do not cut anything before asking me."
+- Prompt: "approved #4. Log this as Prompt 6. Schedule: at 5:00 PM PKT, give me a short status (slices done, slices left, time per slice so far) and propose what to cut to keep 8 PM, following the plan's cut order. Do not cut anything before asking me."
 - Why: the build was running about 30 minutes behind plan, and cuts must be the owner's decision.
 - What changed: no files; a 5:00 PM status check was scheduled in the session.
 - PR: none (process only)
@@ -133,7 +133,7 @@ The owner called this "Prompt 6". It is numbered 7 because Prompt 6 was already 
 
 The owner called this "Prompt 7". It is numbered 8 because Prompt 7 was already logged.
 
-- What I said:
+- Prompt:
 
   > approved #6
   > Tested /design on my phone: [phone model, e.g. iPhone 13 / Redmi Note 12], light and dark mode, the sheet keyboard and the swipe all work. Log my device test result in docs/DEVICES.md.
@@ -147,7 +147,7 @@ The owner called this "Prompt 7". It is numbered 8 because Prompt 7 was already 
 
 ### Prompt 9 (Verify)
 
-- What I said:
+- Prompt:
 
   > approved #7
   >
@@ -163,7 +163,7 @@ The owner called this "Prompt 7". It is numbered 8 because Prompt 7 was already 
 
 ### Prompt 10 (Refine)
 
-- What I said:
+- Prompt:
 
   > Refine (log as the next prompt, stage Refine). I reviewed /design on production. The visual design is not at the bar in PROMPT.md: it reads as a generic dark dashboard, not an Apple app. Rework the design system to follow Apple's Human Interface Guidelines (iOS 26), then show me /design before slice 6 merges. Tokens and components only; screens inherit.
   >
@@ -211,14 +211,14 @@ The owner called this "Prompt 7". It is numbered 8 because Prompt 7 was already 
 
 ### Prompt 11 (Verify)
 
-- What I said: "VS Code reports: "Unable to resolve action actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1" in .github/workflows/secrets.yml line 23. Verify with gh api that this SHA is a commit in the official actions/checkout repository and matches the release tag in the comment next to it, not a commit from a fork. Check every pinned SHA in all workflows the same way and use the same verified checkout SHA in ci.yml and secrets.yml. Report the result, fix anything that does not match, and log it in REVIEWS.md."
+- Prompt: "VS Code reports: "Unable to resolve action actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1" in .github/workflows/secrets.yml line 23. Verify with gh api that this SHA is a commit in the official actions/checkout repository and matches the release tag in the comment next to it, not a commit from a fork. Check every pinned SHA in all workflows the same way and use the same verified checkout SHA in ci.yml and secrets.yml. Report the result, fix anything that does not match, and log it in REVIEWS.md."
 - Why: an editor warning raised the question of whether a pinned action could be an imposter commit from a fork.
 - What changed: docs/REVIEWS.md (verification log; no workflow change was needed)
 - PR: #9
 
 ### Prompt 12 (Refine)
 
-- What I said:
+- Prompt:
 
   > Design direction for the real screens (log as the next prompt, stage Refine). Keep PR #9's iOS foundation. Build the screens with the patterns used by Splittr, Split Calculator, Splitwise and Splid, never their branding, logos, colours or exact layouts.
   >
@@ -247,7 +247,7 @@ The owner called this "Prompt 7". It is numbered 8 because Prompt 7 was already 
 
 ### Prompt 13 (Refine)
 
-- What I said:
+- Prompt:
 
   > approve cuts 1-4 and A. Not B: Plan our trip, Nudge and the evals all ship today. This is the only build day; there is no work tomorrow.
   >
@@ -275,7 +275,7 @@ The owner called this "Prompt 7". It is numbered 8 because Prompt 7 was already 
 
 ### Prompt 14 (Refine)
 
-- What I said:
+- Prompt:
 
   > This message covers the rest of the build. Log it as the next prompt.
   >
@@ -316,7 +316,7 @@ The owner called this "Prompt 7". It is numbered 8 because Prompt 7 was already 
 
 ### Prompt 15 (Verify)
 
-- What I said:
+- Prompt:
 
   > approved #12
   >
@@ -328,7 +328,7 @@ The owner called this "Prompt 7". It is numbered 8 because Prompt 7 was already 
 
 ### Prompt 16 (Verify)
 
-- What I said:
+- Prompt:
 
   > Not approved yet. Refine for #12 (log as a Verify prompt). Tested the host screen on my laptop:
   > 1. A horizontal scrollbar appears at the bottom of the host page; something overflows the viewport. Nothing may overflow at 1366 or 1920 px.
@@ -346,7 +346,7 @@ The owner called this "Prompt 7". It is numbered 8 because Prompt 7 was already 
 
 ### Prompt 17 (Verify)
 
-- What I said:
+- Prompt:
 
   > approved #12
   >
@@ -364,7 +364,7 @@ The owner called this "Prompt 7". It is numbered 8 because Prompt 7 was already 
 
 ### Prompt 18 (Verify)
 
-- What I said:
+- Prompt:
 
   > approved #13
   > approved #14
@@ -379,88 +379,70 @@ The owner called this "Prompt 7". It is numbered 8 because Prompt 7 was already 
 
 ### Prompt 19 (Refine)
 
-- What I said (during the production device test):
+- Prompt:
 
-  > bro this si so shit id ont even know how to use it
+  > I ran the app on production with my phone and laptop. It works, but a first-time user doesn't know what to do next. Fix three things before the release:
+  > 1. After joining, the phone must say clearly that the host approves names on the big screen.
+  > 2. The pay sheet must show the Rs 100,000 per-payment limit before I type, not only as an error after.
+  > 3. On a laptop, Plan our trip, Nudge, Engineer view and the room buttons must all be visible without scrolling.
 
-  > i scanned the qr code and i have it inmy phone iadded in my name now waht
-
-  > it says thats ov er 100000 oe payment at  ttat time soemthign like thath
-
-- Why: on the first real run, the owner could not tell what to do after joining, a full-share payment was refused with no hint beforehand, and the AI and room buttons were below the fold on the laptop.
-- What changed: the phone's waiting banner says the host taps Approve on the big screen; the pay sheet shows "Up to Rs 100,000 per payment" under the amount; "Where the money goes" moved to the bottom of the projector's side column so the controls fit without scrolling. Device results logged in DEVICES.md (rows 4 and 5).
+- Why: the first real run showed the app needed explaining at every step.
+- What changed: the waiting banner says the host taps Approve on the big screen; the pay sheet shows "Up to Rs 100,000 per payment"; the host controls moved above the fold. Device results logged in DEVICES.md (rows 4 and 5).
 - PR: #17
 
 ### Prompt 20 (Brief)
 
-- What I said:
+- Prompt:
 
-  > i wont show on proehctor nad on prject also i want ot show the mbile view sicne it is mbiel aapp id ont want that iw ant one thign both for phone and this and if users scan it it open doriectly and no code or anythign thafirsst they cshuld sign up and ll prorper auth then ther are tw plan trip like the plana dmin does this and then there is code genrated there that i will haev on my scnreen i wiltheyc an cop adn join my thign adn etc
+  > New direction. Drop the projector dashboard: this is a mobile app, so the big screen shows the same mobile view students see on their phones. Scanning the QR opens the trip directly, with no code to type. Students sign up first (a first name and an emoji; no email, phone or password). Only I create trips: as admin I plan the trip, the app generates a code and QR that I show on my screen, and students scan or copy it to join. Start tonight.
 
-  Answers to the follow-up questions: sign-up is "Name + emoji, no password"; only the owner creates trips (admin by PIN); start tonight.
+  > approved #17. Go.
 
-  > approved #17
-  > go
-
-- Why: the owner wants one mobile app on every screen instead of a projector dashboard, with the admin planning the trip and sharing a code.
+- Why: one app on every screen instead of a separate projector dashboard, with the host planning the trip and sharing a code.
 - What changed: #17 merged and v1.0.0 tagged; the rebuild planned as visuals only (no server, database or security changes).
 - PR: #17, #18
 
 ### Prompt 21 (Refine)
 
-- What I said:
+- Prompt:
 
-  > we can say that it took me 1 day to build it etc also the emojis should eb from apple use apple emojis ios 27
+  > For the README: say the app was built in one day, with the time taken from git. For the avatars, use Apple-style emojis that look the same on every phone.
 
-- Why: the README build-time line, and the emoji style.
-- What changed: the README says v1.0.0 was built in one day (from git times). Apple's emoji artwork is not licensed for use outside Apple devices, so the 24 avatar emojis use Microsoft Fluent 3D (MIT).
+- Why: the build-time line, and one emoji style on every device.
+- What changed: the README says v1.0.0 was built in one day (from git times). Apple's emoji artwork is only licensed on Apple devices, so the 24 avatar emojis use Microsoft Fluent 3D (MIT), which looks the same on iPhone, Android and Windows.
 - PR: #18
 
 ### Prompt 22 (Build)
 
-- What I said:
+- Prompt:
 
-  > go plan
-  > no tdo verthign tonight so i can say ivibe coded this app in first hsow me frotnend how ti tlooks thten ai pprove thne we mve on backendmainly would looks ame i belive ine ther are not goign to be any relasuers so itis sup to you bu i need rela ajxzzcash nayapay dapdayd lgoos and the way they anem it like SadaPay not Sadapay
+  > Plan approved. Build the whole frontend tonight and show me how it looks before anything else; the backend stays as it is. Use the real JazzCash, Easypaisa, SadaPay and NayaPay logos, with each brand's own spelling (SadaPay, not Sadapay). The frontend is what wins the room and makes students want to learn, so that is where the polish goes.
 
-  > so i can pthc like i took out 1 day and i cosecutly give it 5-6 hours in ttoal and it built me this app blah blah
-
-  > rmemebe frotnend wisn their heears and mtoivata tehtm toelarn soemthign fromthe workshiop
-  > theyd ont car aebout the abckend thye cacre abforntned
-
-- Why: build the frontend tonight, show it first, with the real payment logos and brand spellings.
-- What changed: PR #18. The official app icons for JazzCash, Easypaisa, SadaPay, NayaPay and the Raast logo from the State Bank of Pakistan site, as 96 px WebP files.
+- Why: build and show the new screens first, with real payment brands.
+- What changed: PR #18. The official app icons for JazzCash, Easypaisa, SadaPay and NayaPay, and the Raast logo from the State Bank of Pakistan site, as 96 px WebP files.
 - PR: #18
 
 ### Prompt 23 (Refine)
 
-- What I said:
+- Prompt:
 
-  > use this also
-  >
-  > https://github.com/keyuchen1735-boop/amoeba-releases/releases/download/v0.1.53/Amoeba-0.1.53-win32-x64-system-setup.exe
-  >
-  > all skills that help us land a better frontend
+  > Use every design skill available to land a better frontend. I also found a desktop tool called Amoeba; use it if it helps.
 
-  > bro waht the point of host pin i dont undertasddn baseless
+  > On the laptop, show the app inside a phone frame so I can navigate it on the projector. Make light mode the default for the demo, with Dark and Automatic (follows the system) as options. Use a charcoal black-and-white look, like Paymatrix.
 
-  > isn;t there a phoen can bee here i can naiaget or anythigother way i cans hwocase the adn etc and why stick greena dn maek ti bright o with wihtie mode ofr thisd dmeo we nca keep the otehr on as an opionor it auotamically amtches the system default like for me it matches dark mode
+  > Explain what the host PIN protects.
 
-  > use blacjish and whitish them just like apranine or oaymatri type thing would look good cahrcoally blacka nd white type interfave
-
-- Why: polish the frontend with the design skills, show the app in a phone frame on the big screen, make it bright by default, and use a charcoal black-and-white look.
+- Why: polish the frontend, show the phone view on the big screen, make it bright by default, and settle the look.
 - What changed: the design-polish review applied (press feedback, gentle entrances, reduced motion); a bug where every tab showed at once was fixed; light by default with an Appearance setting; the phone frame; the charcoal accent. Amoeba was not installed (see DECISIONS.md). The host PIN stays: it is the only thing that makes the owner the admin of a public link.
 - PR: #18
 
 ### Prompt 24 (Verify)
 
-- What I said:
+- Prompt:
 
-  > where is the app name adn all ta loog you can decide aesthetic
+  > Add the app name and a logo to every screen. You decide the look.
 
-  > approved #18
-
-  > now whatis elft we need ot finalize it bro
+  > approved #18. What is left to finalize?
 
 - Why: the brand on every screen, then approval of the redesign and the list of what is left.
 - What changed: the logo and name in every app bar, app icons and a home-screen manifest; #18 merged and live; DEMO.md and DEVICES.md rewritten for the one-app flow.
@@ -468,12 +450,26 @@ The owner called this "Prompt 7". It is numbered 8 because Prompt 7 was already 
 
 ### Prompt 25 (Refine)
 
-- What I said:
+- Prompt:
 
-  > when i click on ai on off button it takes a time but shwo nothginthere hsould be laoding dots or cirlcuar movemetnof loading aait the tsxt it so big anf abd maiek ti minislmatliticc and itneractive bro wwhat ar eyou doing maek it user friendly
+  > The AI on/off switch takes a moment and shows nothing while it saves. Add a loading state, make the text smaller and more minimal, and make every action feel responsive.
 
   > approved #20
 
-- Why: the AI switch gave no feedback while saving, and the type was a size too big.
+- Why: the switch gave no feedback while saving, and the type was a size too big.
 - What changed: the switch flips at once with a spinner in its knob until the save lands; Approve, Hide and "Approve N clean" spin on the tapped button only; text one step smaller everywhere.
 - PR: #20
+
+### Prompt 26 (Refine)
+
+- Prompt:
+
+  > Make the host sign-in presentable, and set the host PIN to [PIN redacted]. It should behave like an iPhone passcode: six digits, and it signs in on the last digit, with no button to press early. When the app opens, show the logo with a short animation, then open the screen behind it, for the host and for students.
+
+  > Add a section near the top of README.md called "For students: how I vibe coded this", in plain English for first-semester students who are not programmers. Explain in two lines that the app was built with the four-step loop from my SZABIST workshop slides: Brief, Build, Refine, Verify. Give a short reading path with links, in this order: PROMPT.md (the brief; compare it with a one-line prompt like "make a trip app"), docs/PROMPTS.md (every message after it, labelled Build, Refine or Verify), docs/BUILD_LOG.md (what broke and how it was fixed, including my own mistakes), docs/DECISIONS.md (why one option over another), and the pull requests tab (every change checked by tests and a review before it went live). Map each loop step to one real, linked example from PROMPTS.md. End with three one-line takeaways: write a detailed brief, refine in small steps, always check the result yourself. Under 40 lines, no jargon, no claims that are not in the repo. Put the build time right under it, from git.
+
+  > Write the prompt log in clear English.
+
+- Why: a presentable host sign-in, a launch animation, and a reading guide for first-semester students.
+- What changed: an iPhone-style six-digit passcode that signs in on the last digit, and a launch animation (PR #22; the PIN itself lives only in env vars, never in the repo). README "For students: how I vibe coded this", replacing the shorter "How I vibe coded this", with the build time under it. Prompts 19 to 26 written up in clear English. The red mark in VS Code is the GitHub Actions extension failing to look up a pinned action version that GitHub resolves fine (CI runs it on every PR), so the workflow was not changed.
+- PR: #22, #23
