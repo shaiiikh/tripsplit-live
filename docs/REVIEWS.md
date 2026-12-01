@@ -74,3 +74,19 @@ Every pull request gets two review layers before the owner approves it:
 | 8 | No scroll lock behind the sheet | Fixed: `html:has(dialog.sheet[open]) { overflow: hidden }`. |
 | 9 | A tiny wobble could count as a flick; a lost pointer capture could leave dragging stuck | Fixed: a flick needs more than 10 px; `onLostPointerCapture` ends the drag. |
 | 10 | `role="alert"` on every field error | Fixed: removed. Forms will move focus to the first invalid field. |
+
+## PR #7: money maths
+
+- Verification: 61 money and amount tests pass, plus lint, typecheck, the full unit suite and build (output in the PR). The split was also checked by the reviewer against an independent implementation for every friend count from 1 to 60, with no differences.
+- Fresh review, round 1: 8 findings, all fixed.
+
+| # | Finding | Outcome |
+|---|---|---|
+| 1 | The Arabic decimal separator (٫) was deleted like a comma: "۱۲٫۵۰" became Rs 1,250 | Fixed: ٫ is read as a decimal point and rejected as paisa. |
+| 2 | A fully paid friend saw "Due now" when months = 0 | Fixed: nothing owed means a saving of 0. |
+| 3 | "1.000" was accepted as Rs 1 | Fixed: only ".0" or ".00" counts as whole rupees; "1.000" is rejected. |
+| 4 | "Rs. 5,000/-" (the usual Pakistani form) was rejected | Fixed: the "/-" or "/=" ending and a trailing "Rs" are accepted. |
+| 5 | Commas were removed anywhere ("1,5" became 15) | Fixed: commas must follow thousands or lakh grouping. |
+| 6 | Invisible direction marks pasted from WhatsApp gave "not a number" | Fixed: invisible marks are removed first. |
+| 7 | SPEC contradicted itself for a share of 0 | Fixed: a share of 0 is Paid; SPEC 3 rows 5 and 8 updated. |
+| 8 | Tests missed these cases and did not check where the extra rupee goes | Fixed: 18 new cases, and the random test checks every share's exact value. |

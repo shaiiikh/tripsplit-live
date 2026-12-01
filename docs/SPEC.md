@@ -48,10 +48,10 @@ All amounts are whole PKR integers. Only approved friends count.
 | 2 | Share | With n friends: base = floor(total / n), remainder r = total - base × n. The first r friends by join order pay base + 1, the rest pay base. Shares always add up exactly to the total. With n = 0 there is no share; the UI says "Waiting for friends". |
 | 3 | Paid | Sum of that friend's payments. A single payment is 1 to 100,000. |
 | 4 | Still owed | max(0, share - paid) per friend; the room's still owed is the sum. |
-| 5 | Status | Paid when paid ≥ share; Partly paid when 0 < paid < share; Owes when paid = 0. |
+| 5 | Status | Paid when paid ≥ share (so a share of 0 is Paid); Partly paid when 0 < paid < share; Owes when paid = 0 and the share is above 0. |
 | 6 | Collected | Sum of all payments by approved friends (can exceed the total if someone overpays). |
 | 7 | Progress | Sum of min(paid, share) / total, so it never passes 100 percent. The setup requires a total of at least 1, so it never divides by zero. |
-| 8 | Monthly saving | ceil(still owed / months), so saving × months always covers what is owed. With months = 0 the screen shows "Due now" and the full amount. |
+| 8 | Monthly saving | ceil(still owed / months), so saving × months always covers what is owed. With nothing owed it is 0. With months = 0 and something owed, the screen shows "Due now" and the full amount. |
 | 9 | Host's monthly saving per person | ceil(largest share / months), shown as "up to Rs X a month", because shares can differ by 1 rupee. |
 
 Shares change live as friends are approved: that drop on the projector is part of the demo.
