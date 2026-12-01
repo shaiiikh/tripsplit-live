@@ -465,3 +465,15 @@ The owner called this "Prompt 7". It is numbered 8 because Prompt 7 was already 
 - Why: the brand on every screen, then approval of the redesign and the list of what is left.
 - What changed: the logo and name in every app bar, app icons and a home-screen manifest; #18 merged and live; DEMO.md and DEVICES.md rewritten for the one-app flow.
 - PR: #18, #19
+
+### Prompt 25 (Refine)
+
+- What I said:
+
+  > when i click on ai on off button it takes a time but shwo nothginthere hsould be laoding dots or cirlcuar movemetnof loading aait the tsxt it so big anf abd maiek ti minislmatliticc and itneractive bro wwhat ar eyou doing maek it user friendly
+
+  > approved #20
+
+- Why: the AI switch gave no feedback while saving, and the type was a size too big.
+- What changed: the switch flips at once with a spinner in its knob until the save lands; Approve, Hide and "Approve N clean" spin on the tapped button only; text one step smaller everywhere.
+- PR: #20

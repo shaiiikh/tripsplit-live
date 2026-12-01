@@ -222,3 +222,4 @@ Build started: 1:28 PM PKT, Tuesday 1 December 2026.
   - The last content sat under the tab bar: `pb-28` is not in this project's spacing scale, so it produced no padding at all. A search found no other off-scale spacing.
   - The AI switch was invisible in dark mode: a white knob on the near-white dark accent. It is green when on now.
 - Lesson: a class the theme does not define fails silently, with no build error. Check the scale before using a spacing class.
+- Follow-up (PR #20): the AI switch waited for the server with no feedback. It now flips at once with a spinner and rolls back on failure; moderation buttons spin individually; the type scale dropped one step. Lesson: every action that waits on the network needs visible feedback on the control that was tapped.
