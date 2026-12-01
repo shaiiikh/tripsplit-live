@@ -197,3 +197,9 @@ Build started: 1:28 PM PKT, Tuesday 1 December 2026.
   - The nudge could name people nobody sent.
   - An AI run blocked every other host button for up to 45 seconds.
   - All are fixed (REVIEWS.md, PR #16).
+
+## Release: merges and README (release PR)
+
+- Approval: the owner approved #13, #14, #15 and #16 after reading the PR summaries, without testing any of the four previews on a device (Prompt 18). None of them has a device result. The DEVICES.md checklist runs on the owner's iPhone and laptop against production before the release PR is approved.
+- Merged #13 to #16 in order, each with green CI, and each next PR retargeted to `main` before the one underneath merged. Production deployed from `main` (Vercel status "Deployment has completed"); `/`, `/host` and `/j` answer 200.
+- What broke: #14 and #15 conflicted with `main` in docs/BUILD_LOG.md after the PR below them merged. Both were append conflicts; both sides were kept and CI ran again before merging.

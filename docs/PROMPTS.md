@@ -361,3 +361,18 @@ The owner called this "Prompt 7". It is numbered 8 because Prompt 7 was already 
 - Why: the device result logged under Prompt 15 had not happened, and the remaining order and the Plan and Nudge deadline (9 PM) were restated.
 - What changed: docs/DEVICES.md (phone result withdrawn; run the checklist before the tag). The six host bugs listed were already fixed in PR #12 (merged).
 - PR: #13
+
+### Prompt 18 (Verify)
+
+- What I said:
+
+  > approved #13
+  > approved #14
+  > approved #15
+  > approved #16
+  >
+  > I approved these after reading the PR summaries, without testing each preview on a device. Log that honestly. Merge them in order, then deploy to production. I will run the DEVICES.md checklist on my iPhone and laptop against production before I approve the release PR. Then open the release PR.
+
+- Why: approval of the four stacked PRs, given from the PR summaries only.
+- What changed: #13 to #16 merged in order and deployed to production; README for the release; this log.
+- PR: release PR (v1.0.0)

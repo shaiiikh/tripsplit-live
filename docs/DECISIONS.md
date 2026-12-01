@@ -285,3 +285,8 @@ The owner reviewed v1 on production and found it read as a generic dark dashboar
 - **A generator timeout falls back to Gemini straight away, and Gemini runs with `reasoning_effort: "low"`.** A 20-second timeout uses half the 45-second limit. Gemini's default thinking took more than 20 seconds, and "low" answers in 1 to 3 seconds (probed 1 Dec 2026).
 - **Destinations go through the same local rules as names.** The destination reaches the AI prompts.
 - **Stored AI outputs are parsed with zod when read, never cast.** An older or unexpected shape is simply not shown.
+
+## Release
+
+- **The stacked PRs #13 to #16 were merged with merge commits, not squashed.** Each branch already holds the commits of the one below it; a squash would give `main` new commits that every later branch then conflicts with line by line.
+- **The README's build time is filled in after the v1.0.0 tag, from the tag's commit time.** The owner asked for the end time from git only, and the tag does not exist until the release PR has merged.
