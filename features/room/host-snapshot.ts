@@ -4,6 +4,8 @@
 import "server-only";
 import { adminClient } from "@/lib/supabase/admin";
 import { roomMoney } from "@/lib/money/split";
+import { planOutputSchema, type PlanOutput } from "@/prompts/plan.v1";
+import { nudgeOutputSchema, type NudgeOutput } from "@/prompts/nudge.v1";
 import { pendingFriendsSchema, publicStateSchema, type PendingFriend, type PublicState } from "./schemas";
 
 // Positive facts only. Never "who owes the most": that would shame students in front of
@@ -38,6 +40,8 @@ export type Engineer = {
   lastContext: unknown;
 };
 
+export type AiOutputs = { plan: PlanOutput | null; nudge: NudgeOutput | null };
+
 export type HostSnapshot = {
   roomId: string;
   realtimeTopic: string;
@@ -46,6 +50,7 @@ export type HostSnapshot = {
   money: ReturnType<typeof roomMoney>;
   facts: FunFacts;
   engineer: Engineer;
+  ai: AiOutputs;
 };
 
 export async function currentRoomId(): Promise<string | null> {
@@ -80,7 +85,7 @@ function mostGenerous(state: PublicState): string | null {
 
 export async function hostSnapshot(roomId: string): Promise<HostSnapshot | null> {
   const db = adminClient();
-  const [room, state, pending, payer, calls, blocked, lastGen] = await Promise.all([
+  const [room, state, pending, payer, calls, blocked, lastGen, results] = await Promise.all([
     db.from("rooms").select("realtime_topic, ai_enabled, ai_budget, ai_calls_used, ai_cooldown_until").eq("id", roomId).maybeSingle(),
     db.rpc("room_public_state", { p_room_id: roomId }),
     db.rpc("room_pending_friends", { p_room_id: roomId }),
@@ -99,7 +104,10 @@ export async function hostSnapshot(roomId: string): Promise<HostSnapshot | null>
       .order("created_at", { ascending: false })
       .limit(25),
     db.from("ai_calls").select("context").eq("room_id", roomId).neq("feature", "guard").order("created_at", { ascending: false }).limit(1).maybeSingle(),
+    db.from("ai_results").select("feature, output").eq("room_id", roomId).eq("status", "done").order("finished_at", { ascending: false }).limit(10),
   ]);
+  if (results.error) throw results.error;
+  const latest = (f: "plan" | "nudge") => results.data.find((r) => r.feature === f)?.output ?? null;
   if (calls.error) throw calls.error;
   if (blocked.error) throw blocked.error;
   if (lastGen.error) throw lastGen.error;
@@ -143,6 +151,8 @@ export async function hostSnapshot(roomId: string): Promise<HostSnapshot | null>
       blocked: blocked.data.map((e) => ({ id: e.id, createdAt: e.created_at, requestId: e.request_id, reason: e.reason, label: e.guard_label, shownAs: e.shown_as })),
       lastContext: lastGen.data?.context ?? null,
     },
+    // Stored outputs are parsed, not cast, so an old or unexpected shape is simply not shown.
+    ai: { plan: planOutputSchema.safeParse(latest("plan")).data ?? null, nudge: nudgeOutputSchema.safeParse(latest("nudge")).data ?? null },
     facts: {
       fastestToJoin: parsedState.friends[0]?.first_name ?? null,
       firstToPay: payer,

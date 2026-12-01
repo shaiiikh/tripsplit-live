@@ -6,6 +6,7 @@ import { createClient } from "@/lib/supabase/server";
 import { adminClient } from "@/lib/supabase/admin";
 import { paymentStatus, roomMoney, splitShares, monthlySaving, type MonthlySaving, type PaymentStatus } from "@/lib/money/split";
 import { publicStateSchema } from "@/features/room/schemas";
+import { planOutputSchema, type PlanOutput } from "@/prompts/plan.v1";
 
 export type PhoneFriend = {
   firstName: string;
@@ -45,6 +46,8 @@ export type PhoneState = {
   me: PhoneMe | null;
   friends: PhoneFriend[];
   totals: { totalPkr: number; collectedPkr: number; stillOwedPkr: number; progress: number };
+  /** The latest AI trip plan, if the host generated one (no names inside). */
+  plan: PlanOutput | null;
 };
 
 /** The newest room with this code (codes are reused only after a room closes). */
@@ -65,13 +68,15 @@ export async function phoneState(roomId: string): Promise<PhoneState | null> {
   const db = adminClient();
   // A guest (no session) has no rows to read; the anon role cannot read friends at all.
   const signedIn = typeof (await mine.auth.getClaims()).data?.claims?.sub === "string";
-  const [publicState, own] = await Promise.all([
+  const [publicState, own, plan] = await Promise.all([
     db.rpc("room_public_state", { p_room_id: roomId }),
     // RLS returns only the caller's own row.
     signedIn
       ? mine.from("friends").select("id, first_name, emoji, status").eq("room_id", roomId).maybeSingle()
       : Promise.resolve({ data: null, error: null }),
+    db.from("ai_results").select("output").eq("room_id", roomId).eq("feature", "plan").eq("status", "done").order("finished_at", { ascending: false }).limit(1).maybeSingle(),
   ]);
+  if (plan.error) throw plan.error;
   if (publicState.error) throw publicState.error;
   if (own.error) throw own.error;
   if (publicState.data === null) return null;
@@ -137,6 +142,7 @@ export async function phoneState(roomId: string): Promise<PhoneState | null> {
       status: money.friends[i].status,
       isMe: i === myIndex,
     })),
+    plan: planOutputSchema.safeParse(plan.data?.output).data ?? null,
     totals: {
       totalPkr: money.totalPkr,
       collectedPkr: money.collectedPkr,

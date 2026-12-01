@@ -1,10 +1,11 @@
 // Summary tab: the group's progress (collected and still owed) as a simple bar chart, and,
-// once the host generates them, the AI trip plan cards (added with the AI slice).
+// once the host generates them, the AI trip plan cards.
 import { EmptyState, GroupList, GroupRow } from "@/components/ui/states";
 import { formatPkr } from "@/lib/money/format";
 import type { PhoneState } from "./phone-state";
+import { PlanCards } from "@/features/ai-plan/plan-cards";
 
-export function SummaryTab({ totals }: { totals: PhoneState["totals"] }) {
+export function SummaryTab({ totals, plan }: { totals: PhoneState["totals"]; plan: PhoneState["plan"] }) {
   const percent = Math.round(totals.progress * 100);
   return (
     <div className="flex flex-col gap-6">
@@ -34,7 +35,7 @@ export function SummaryTab({ totals }: { totals: PhoneState["totals"] }) {
           </div>
         </GroupRow>
       </GroupList>
-      <EmptyState title="🗺️ No trip plan yet" body="When the host asks the AI to plan the trip, the days appear here." />
+      {plan ? <PlanCards plan={plan} /> : <EmptyState title="🗺️ No trip plan yet" body="When the host asks the AI to plan the trip, the days appear here." />}
     </div>
   );
 }

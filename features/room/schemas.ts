@@ -2,6 +2,7 @@
 // database returns. Shared by server actions and screens, so both agree on every field.
 import { z } from "zod";
 import { parseAmount } from "@/lib/money/amount";
+import { checkLocally } from "@/lib/guard/local-rules";
 import { PAYMENT_METHODS, paymentMethodLabel, type PaymentMethod } from "./labels";
 
 const MAX_COST_PKR = 5_000_000;
@@ -34,7 +35,9 @@ export const tripSetupSchema = z
       .trim()
       .min(1, "Add a destination.")
       .max(40, "Up to 40 characters.")
-      .refine((d) => !/[0-9٠-٩۰-۹]{5,}|@/.test(d), "No phone numbers or emails."),
+      .refine((d) => !/[0-9\u0660-\u0669\u06f0-\u06f9]{5,}|@/.test(d), "No phone numbers or emails.")
+      // The destination reaches the AI prompts, so the same local rules as names apply.
+      .refine((d) => checkLocally(d) === null, "Use a place name only."),
     transportPkr: costPkr,
     hotelPkr: costPkr,
     foodPkr: costPkr,

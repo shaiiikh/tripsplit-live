@@ -9,6 +9,9 @@ import { Skeleton } from "@/components/ui/states";
 
 export const metadata: Metadata = { title: "Host · TripSplit Live", robots: { index: false } };
 
+// The AI buttons run here as server actions: a 20-second model call plus one repair fits in 60 seconds.
+export const maxDuration = 60;
+
 async function HostGate() {
   return (await isHost()) ? <HostDashboard /> : <PinForm />;
 }

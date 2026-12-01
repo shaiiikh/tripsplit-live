@@ -274,3 +274,14 @@ The owner reviewed v1 on production and found it read as a generic dark dashboar
 - **The seed button works only on an empty open room, and seeded friends have no device (`user_id` null).** It is a WiFi-failure backup, not a way to pad a live room, and no phone can act as a seeded friend.
 - **`npm run seed` refuses any non-local database; production seeding happens only through the host's button.** A script must never write demo data into the live room by accident.
 - **`npm run cleanup` is a dry run unless `--yes-delete-everything` is passed.** Deleting everything after the workshop is the point, but it must never happen by accident.
+
+## Plan our trip and Nudge (slice 11)
+
+- **Every generated text passes an output guard before anyone sees it: local rules, then the guard model with its own prompt (`output-guard.v1`) on the same trace.** If the guard is unavailable the output is blocked and the host sees the fallback. Failing closed costs nothing here.
+- **The nudge context has no amounts at all: destination, how many still owe, clean first names and a "more" count.** The share is the same for everyone and the model kept quoting it; amounts in a public nudge could shame.
+- **The nudge may only name friends that were sent.** The text is scanned for every other friend's name and the examples' names, and amounts, links and "free" are rejected.
+- **The budget counts billed model calls, with a repair counting as a second call, claimed with a compare-and-set update.** Two host tabs cannot both spend the last call. The output-guard check is not charged, because it is part of keeping the room safe.
+- **AI runs go through `POST /api/host/ai`, not a server action.** Next.js runs a page's server actions one at a time, so a 45-second AI call would freeze approve, hide and the kill switch.
+- **A generator timeout falls back to Gemini straight away, and Gemini runs with `reasoning_effort: "low"`.** A 20-second timeout uses half the 45-second limit. Gemini's default thinking took more than 20 seconds, and "low" answers in 1 to 3 seconds (probed 1 Dec 2026).
+- **Destinations go through the same local rules as names.** The destination reaches the AI prompts.
+- **Stored AI outputs are parsed with zod when read, never cast.** An older or unexpected shape is simply not shown.

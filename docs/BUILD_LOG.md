@@ -178,3 +178,22 @@ Build started: 1:28 PM PKT, Tuesday 1 December 2026.
 - Not built: the load test, which is not in the owner's Prompt 14 order (ROADMAP 15).
 
 - Correction (Prompt 17): the iPhone and laptop result logged under Prompt 15 had not happened. The DEVICES.md row is changed to "Not tested", and the full checklist runs against production before v1.0.0. This is the second withdrawn device result today. Lesson: a result is logged only from a message that describes what was actually done.
+
+## Slice 11: Plan our trip and Nudge (PR #16)
+
+- Asked for: two host-triggered AI features (a day-by-day plan within the per-person budget, and a friendly Roman Urdu and English nudge), with evals at 100% and a fresh review, by 9 PM.
+- Built:
+  - Versioned prompts (`plan.v1`, `nudge.v1`, `output-guard.v1`) and one generator pipeline (`lib/ai/generate.ts`): gates, minimal context, zod plus rule checks, one repair, an output guard on the same trace, and a friendly fallback.
+  - Plan cards on the projector and the phone's Summary tab; the nudge card on the projector.
+  - A route handler for AI runs.
+- Results: golden 9/9 and attacks 18/18. On local Supabase the full pipeline produced a 3-day Hunza plan and a Roman Urdu nudge, each checked by the output guard (about 0.35 s).
+- What broke:
+  - Gemini as the fallback took more than 20 seconds even for "ok"; "low" reasoning effort fixed it (about 1 to 3 s).
+  - A gpt-oss nudge hit the 20-second timeout once, so a generator timeout now falls back to Gemini straight away.
+  - The first nudges kept quoting the per-person share, so the share was taken out of the nudge context.
+  - Shell-escaped regexes lost their backslashes three times (`/d/`, `\b` turned into a backspace character). Every pattern is now written with the file tool or by line, and the repo is scanned for stray control characters.
+- What broke: the fresh review found 10 problems.
+  - The worst: no output guard had been built even though DECISIONS said there was.
+  - The nudge could name people nobody sent.
+  - An AI run blocked every other host button for up to 45 seconds.
+  - All are fixed (REVIEWS.md, PR #16).
