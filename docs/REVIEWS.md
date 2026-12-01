@@ -26,3 +26,16 @@ Every pull request gets two review layers before the owner approves it:
 | 10 | Money edge cases undefined | Fixed: total of at least 1, hidden friends cannot pay, AI buttons disabled with no friends or nobody owing, host figure defined as "up to". |
 | 11 | Room could expire mid-class; no overall AI deadline | Fixed: the clock restarts on reset; a 45-second deadline per request; `maxDuration` 60. |
 | 12 | Some break-the-UI cases missing; Firefox contradiction; unverified claims; trace meaning; no slack | Fixed: two tabs, refresh and 60-friend tests added to slice 7; Firefox in the manual checklist; claims marked unverified; trace defined; cut order starts with the larger cuts. |
+
+## PR #2: repo foundation
+
+- Verification: lint, typecheck, test and build run locally; the output is in the PR description. CI runs the same steps on the PR.
+- Fresh review, round 1: 5 findings, 4 fixed, 1 left to the owner.
+
+| # | Finding | Outcome |
+|---|---|---|
+| 1 | gitleaks-action scans only the pushed commit range, not the full history | Fixed: the workflow now downloads the gitleaks CLI at a pinned version, checks its SHA-256 and runs `gitleaks git` over every commit. |
+| 2 | The proxy matcher lost a backslash, so `.` matched any character | Fixed: `\.` restored. |
+| 3 | Missing Supabase env vars crashed every request with a cryptic error | Fixed: `lib/supabase/env.ts` validates both values with zod and fails with a clear message. |
+| 4 | Restricting the motion reviewer to Read, Grep and Glob stops it reading Motion's guide over MCP | Owner's call: the brief asks for exactly those three tools. Adding the read-only MCP resource tool is offered in the PR. |
+| 5 | The proxy comment claimed it always creates an anonymous session | Fixed: the comment now says it refreshes an existing session. |
