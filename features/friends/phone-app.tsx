@@ -173,7 +173,7 @@ export function PhoneApp({ code }: { code: string }) {
             <TripTab room={room} totalPkr={totals.totalPkr} />
           </div>
           <div role="tabpanel" id="panel-Summary" aria-labelledby="tab-Summary" hidden={tab !== "Summary"}>
-            <SummaryTab totals={totals} />
+            <SummaryTab totals={totals} plan={load.state.plan} />
           </div>
         </div>
       </div>

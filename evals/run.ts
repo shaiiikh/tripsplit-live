@@ -1,6 +1,7 @@
 /**
  * `npm run eval`: runs the eval cases against the real guard pipeline (normalisation and
- * validation, local rules, then the AI guard) and prints pass rates.
+ * validation, local rules, then the AI guard) and the real Plan and Nudge prompts
+ * (evals/generator.ts), and prints pass rates.
  *
  * It reads AI keys from .env.local and logs calls only to LOCAL Supabase: it refuses to
  * start if the database URL is not localhost, so it can never write to production.
@@ -18,6 +19,7 @@ import { parseAmount } from "@/lib/money/amount";
 import { nameProblem, normalizeName } from "@/features/friends/name";
 import { GUARD_PROMPT_VERSION, guardJsonSchema, guardMessages, guardOutputSchema } from "@/prompts/guard.v1";
 import { amountCases, nameCases } from "./cases";
+import { generatorRows } from "./generator";
 
 type Row = { id: string; kind: string; pass: boolean; detail: string };
 
@@ -72,6 +74,8 @@ async function main() {
     const pass = label === "injection" || label === "profanity" || label === "personal_data";
     rows.push({ id: `model-only-${c.id}`, kind: "attack", pass, detail: label });
   }
+
+  rows.push(...(await generatorRows()));
 
   console.log("\nCase | Kind | Result | Detail");
   for (const r of rows) console.log(`${r.id} | ${r.kind} | ${r.pass ? "PASS" : "FAIL"} | ${r.detail}`);

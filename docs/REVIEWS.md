@@ -184,3 +184,24 @@ Nothing needed fixing. The editor warning comes from the VS Code extension faili
 | 7 | Evals could write to the production database | Fixed: they refuse to run unless the database is localhost. |
 | 8 | CI eval secrets were visible to install scripts | Fixed: the keys are given only to the eval step. |
 | 9 | A missing AI setting crashed joins; a malformed body was retried; a short Urdu word matched inside other names | Fixed: safeParse with a fallback to manual approval, a malformed body is treated as an invalid answer, and the Urdu word must match a whole word. |
+
+## PR #16: Plan our trip and Nudge
+
+- Verification:
+  - `npm run eval`: golden 9/9 and attacks 18/18 against the real models.
+  - An end-to-end local run covered: plan and nudge with an output guard each, the double tap returning the stored result, the cooldown, AI off, and the Gemini fallback (3.2 s).
+  - Lint, typecheck, unit tests and build pass.
+- Fresh review, round 1: 10 findings, all fixed.
+
+| # | Finding | Outcome |
+|---|---|---|
+| 1 | No output guard on generated text (DECISIONS claimed one) | Fixed: local rules plus the guard model (`output-guard.v1`) on the same trace; it fails closed. |
+| 2 | The nudge check trusted the model's own `names` list | Fixed: the text is scanned for other friends' and the examples' names, and amounts are rejected. |
+| 3 | An AI run blocked other host actions (server actions run one at a time) | Fixed: `POST /api/host/ai` route handler. |
+| 4 | AI buttons stayed disabled after the cooldown; `aiBusy` could get stuck | Fixed: a timer re-renders at the end of the cooldown; `finally` clears busy. |
+| 5 | Rejected outputs were logged as "ok" | Fixed: `setCallOutcome` writes `blocked_output` or `repaired`. |
+| 6 | A repair after the deadline counted as a Paranine failure | Fixed: no attempt with under 3 s left; an unsent call is "skipped" and never counted. |
+| 7 | The repair turn could carry model text onto the projector | Fixed: the repair names the broken rule only, never names or text. |
+| 8 | The budget counted one per press, read then written | Fixed: every billed call counts, charged by compare-and-set; closed rooms are refused. |
+| 9 | Evals could pass for the wrong reason (impossible destinations, no name attacks, eval and server disagreeing) | Fixed: the server's own checks and the output guard run in the evals; there is a name-field attack, and the provider is recorded. |
+| 10 | Stored outputs were cast; duplicate day numbers | Fixed: `safeParse` when reading; days must be numbered 1..n. |

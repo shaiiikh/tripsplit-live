@@ -4,11 +4,13 @@
 // to join" panel while nobody has joined, or the positive fun facts and the friends grid.
 // The right side holds the compact QR (once friends are in), the money donut, waiting
 // names and room controls. The QR and room code are always on screen while the room is open.
-import { useState, useTransition } from "react";
+import { useEffect, useState, useTransition } from "react";
 import { BottomSheet } from "@/components/ui/bottom-sheet";
 import { Button } from "@/components/ui/button";
 import { Banner, ErrorState, Skeleton } from "@/components/ui/states";
 import { EngineerView } from "@/features/engineer-view/engineer-view";
+import { PlanCards } from "@/features/ai-plan/plan-cards";
+import { NudgeCard } from "@/features/nudge/nudge-card";
 import { closeRoom, resetRoom, seedDemoRoom, setAiEnabled, type ActionResult } from "./host-actions";
 import { FriendsGrid } from "./friends-grid";
 import { FunFacts } from "./fun-facts";
@@ -32,7 +34,19 @@ export function HostDashboard() {
   const [confirm, setConfirm] = useState<Confirm>(null);
   const [actionError, setActionError] = useState<string | null>(null);
   const [busy, startTransition] = useTransition();
-  const [engineerOpen, setEngineerOpen] = useState(false);
+  const [aiBusy, setAiBusy] = useState<"plan" | "nudge" | null>(null);
+  // Re-render when the AI cooldown ends, even if nothing else changes on screen.
+  const [, setTick] = useState(0);
+  const cooldownUntil = load.status === "ready" ? load.snapshot?.engineer.cooldownUntil : null;
+  useEffect(() => {
+    if (!cooldownUntil) return;
+    const wait = new Date(cooldownUntil).getTime() - Date.now();
+    if (wait <= 0) return;
+    const id = setTimeout(() => setTick((t) => t + 1), wait + 250);
+    return () => clearTimeout(id);
+  }, [cooldownUntil]);
+  // What the big left area shows: friends (default), the AI plan, the nudge, or Engineer view.
+  const [view, setView] = useState<"friends" | "plan" | "nudge" | "engineer">("friends");
 
   if (load.status === "loading") {
     return (
@@ -74,6 +88,40 @@ export function HostDashboard() {
   const closed = state.status === "closed";
   const nobody = state.friends.length === 0;
 
+  const cooldownLeft = snapshot.engineer.cooldownUntil ? Math.ceil((new Date(snapshot.engineer.cooldownUntil).getTime() - Date.now()) / 1000) : 0;
+  const aiBlocked = !snapshot.engineer.aiEnabled
+    ? "AI is resting. Turn it on to use these."
+    : snapshot.engineer.used >= snapshot.engineer.budget
+      ? "The AI budget for this room is used up."
+      : nobody
+        ? "Approve at least one friend first."
+        : closed
+          ? "The room is closed."
+          : cooldownLeft > 0
+            ? `Give the AI ${cooldownLeft} seconds to rest.`
+            : null;
+
+  // Runs through /api/host/ai (not a server action), so other host buttons stay usable while it works.
+  async function runAi(feature: "plan" | "nudge") {
+    if (aiBusy) return;
+    setAiBusy(feature);
+    try {
+      const res = await fetch("/api/host/ai", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ roomId, feature, idempotencyKey: crypto.randomUUID() }),
+      });
+      const result = (await res.json().catch(() => ({ ok: false, error: "No answer from the server. Try again." }))) as { ok: boolean; error?: string };
+      setActionError(result.ok ? null : (result.error ?? "Something went wrong."));
+      if (result.ok) setView(feature);
+    } catch {
+      setActionError("No connection. Try again.");
+    } finally {
+      setAiBusy(null);
+      void refresh();
+    }
+  }
+
   function run(action: () => Promise<ActionResult>) {
     startTransition(async () => {
       const result = await action();
@@ -92,8 +140,12 @@ export function HostDashboard() {
           {actionError && <Banner tone="danger">{actionError}</Banner>}
           {closed && <Banner tone="danger">This room is closed. Totals are final and nobody can join or pay.</Banner>}
           <RoomTotals state={state} money={money} closed={closed} />
-          {engineerOpen ? (
+          {view === "engineer" ? (
             <EngineerView engineer={snapshot.engineer} />
+          ) : view === "plan" && snapshot.ai.plan ? (
+            <PlanCards plan={snapshot.ai.plan} large />
+          ) : view === "nudge" && snapshot.ai.nudge ? (
+            <NudgeCard nudge={snapshot.ai.nudge} />
           ) : nobody && !closed ? (
             <JoinQr code={state.code} variant="hero" />
           ) : (
@@ -129,9 +181,46 @@ export function HostDashboard() {
               />
             </button>
           </div>
-          <Button block={false} variant={engineerOpen ? "primary" : "secondary"} aria-pressed={engineerOpen} onClick={() => setEngineerOpen((v) => !v)}>
-            {engineerOpen ? "Hide Engineer view" : "Engineer view"}
-          </Button>
+          <div className="flex flex-col gap-2 rounded-card bg-surface p-4">
+            <p className="text-headline">AI features</p>
+            {aiBlocked && <p className="text-footnote text-muted">{aiBlocked}</p>}
+            <div className="flex flex-wrap gap-2">
+              <Button
+                block={false}
+                variant="secondary"
+                disabled={Boolean(aiBlocked)}
+                busy={aiBusy === "plan"}
+                busyLabel="Planning…"
+                onClick={() => void runAi("plan")}
+              >
+                Plan our trip
+              </Button>
+              <Button
+                block={false}
+                variant="secondary"
+                disabled={Boolean(aiBlocked) || money.stillOwedPkr === 0}
+                busy={aiBusy === "nudge"}
+                busyLabel="Writing…"
+                onClick={() => void runAi("nudge")}
+              >
+                {money.stillOwedPkr === 0 && !nobody ? "Everyone has paid" : "Nudge who still owes"}
+              </Button>
+            </div>
+          </div>
+          <div role="group" aria-label="Show on screen" className="grid grid-cols-2 gap-2">
+            {(
+              [
+                ["friends", "Friends", true],
+                ["plan", "Trip plan", Boolean(snapshot.ai.plan)],
+                ["nudge", "Nudge", Boolean(snapshot.ai.nudge)],
+                ["engineer", "Engineer view", true],
+              ] as const
+            ).map(([key, label, available]) => (
+              <Button key={key} block={false} variant={view === key ? "primary" : "secondary"} aria-pressed={view === key} disabled={!available} onClick={() => setView(key)}>
+                {label}
+              </Button>
+            ))}
+          </div>
           <div className="flex flex-wrap gap-2">
             <Button
               block={false}

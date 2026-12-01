@@ -41,20 +41,22 @@ export type AiRequest<T> = {
 };
 
 export type AiResult<T> =
-  | { ok: true; data: T; provider: Provider }
+  | { ok: true; data: T; provider: Provider; callId: number | null }
   | { ok: false; reason: "rate_limited" | "failed" | "invalid" | "timeout"; raw?: string };
 
 type Once =
   | { kind: "ok"; text: string; inputTokens: number; outputTokens: number; providerRequestId: string | null }
   | { kind: "http"; status: number; retryAfterSeconds: number | null }
   | { kind: "network" }
-  | { kind: "timeout" };
+  | { kind: "timeout" }
+  /** Not sent at all: no time left before the deadline. Never counts as a provider failure. */
+  | { kind: "skipped" };
 
 async function callOnce(provider: Provider, req: AiRequest<unknown>): Promise<Once> {
   const config = providerConfig(provider, req.role);
   if (!config) return { kind: "http", status: 503, retryAfterSeconds: null };
   const budget = Math.min(req.timeoutMs, req.deadline - Date.now());
-  if (budget <= 250) return { kind: "timeout" };
+  if (budget <= 250) return { kind: "skipped" };
 
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), budget);
@@ -72,6 +74,9 @@ async function callOnce(provider: Provider, req: AiRequest<unknown>): Promise<On
         messages: req.messages,
         max_tokens: req.maxTokens,
         temperature: req.role === "guard" ? 0 : 0.4,
+        // Gemini thinks for 20+ seconds by default; "low" answers in about a second (probed
+        // 1 Dec 2026). Paranine refuses unknown parameters, so it is sent to Gemini only.
+        ...(provider === "gemini" ? { reasoning_effort: "low" } : {}),
         response_format: { type: "json_schema", json_schema: { name: req.schemaName, strict: true, schema: req.jsonSchema } },
       }),
     });
@@ -137,7 +142,7 @@ async function recordHealth(ok: boolean, cooldownSeconds?: number): Promise<numb
 async function logCall(req: AiRequest<unknown>, provider: Provider, model: string, once: Once, ms: number, schemaValid: boolean, outcome: Outcome) {
   const tokensIn = once.kind === "ok" ? once.inputTokens : null;
   const tokensOut = once.kind === "ok" ? once.outputTokens : null;
-  const { error } = await adminClient().from("ai_calls").insert({
+  const { data: row, error } = await adminClient().from("ai_calls").insert({
     room_id: req.roomId,
     request_id: req.requestId,
     trace_id: req.traceId,
@@ -154,9 +159,10 @@ async function logCall(req: AiRequest<unknown>, provider: Provider, model: strin
     cost_pkr: tokensIn !== null && tokensOut !== null ? estimateCostPkr(model, tokensIn, tokensOut) : null,
     provider_request_id: once.kind === "ok" ? once.providerRequestId : null,
     context: req.storedContext ?? [],
-  });
+  }).select("id").single();
   if (error) log("error", "ai.log_failed", { requestId: req.requestId, message: error.message });
   log("info", "ai.call", { requestId: req.requestId, traceId: req.traceId, feature: req.feature, provider, model, ms, outcome, schemaValid });
+  return row?.id ?? null;
 }
 
 async function attempt<T>(provider: Provider, req: AiRequest<T>): Promise<{ once: Once; result: AiResult<T> }> {
@@ -169,6 +175,7 @@ async function attempt<T>(provider: Provider, req: AiRequest<T>): Promise<{ once
   }
   const ms = Date.now() - started;
 
+  if (once.kind === "skipped") return { once, result: { ok: false, reason: "timeout" } };
   if (once.kind !== "ok") {
     const outcome: Outcome = once.kind === "timeout" ? "timeout" : "error";
     await logCall(req as AiRequest<unknown>, provider, model, once, ms, false, outcome);
@@ -183,10 +190,10 @@ async function attempt<T>(provider: Provider, req: AiRequest<T>): Promise<{ once
     parsed = undefined;
   }
   const checked = req.schema.safeParse(parsed);
-  await logCall(req as AiRequest<unknown>, provider, model, once, ms, checked.success, checked.success ? "ok" : "error");
+  const callId = await logCall(req as AiRequest<unknown>, provider, model, once, ms, checked.success, checked.success ? "ok" : "error");
   return {
     once,
-    result: checked.success ? { ok: true, data: checked.data, provider } : { ok: false, reason: "invalid", raw: once.text.slice(0, 2000) },
+    result: checked.success ? { ok: true, data: checked.data, provider, callId } : { ok: false, reason: "invalid", raw: once.text.slice(0, 2000) },
   };
 }
 
@@ -204,14 +211,23 @@ export async function chatJson<T>(req: AiRequest<T>): Promise<AiResult<T>> {
       await recordHealth(true);
       return result;
     }
+    if (once.kind === "skipped") return result;
     const rateLimited = once.kind === "http" && once.status === 429;
     const failures = await recordHealth(false, rateLimited ? (once.retryAfterSeconds ?? 30) : undefined);
     if (req.role === "guard") return result;
-    // The generator falls back on a 429 straight away, or once Paranine has failed twice in a row.
-    if (!rateLimited && failures < 2) return result;
+    // The generator falls back straight away on a 429 or a timeout (a 20-second timeout
+    // already uses half the 45-second deadline, so waiting for a second failure would leave
+    // no time for Gemini), and otherwise once Paranine has failed twice in a row.
+    if (!rateLimited && once.kind !== "timeout" && failures < 2) return result;
   }
 
   if (!providerConfig("gemini", req.role)) return { ok: false, reason: "failed" };
   const { result } = await attempt("gemini", req);
   return result;
+}
+
+/** Records what happened after the caller's own checks (repaired, blocked output or fallback), so Engineer view tells the truth. */
+export async function setCallOutcome(callId: number | null, outcome: Outcome) {
+  if (callId === null) return;
+  await adminClient().from("ai_calls").update({ outcome }).eq("id", callId);
 }
