@@ -156,3 +156,4 @@ Build started: 1:28 PM PKT, Tuesday 1 December 2026.
   - A profane name could reach the projector inside an "injection" label.
   - The evals could pass without ever testing the model, and could write to production.
   - All are fixed (REVIEWS.md, PR #13). The one race left (two simultaneous failures counting as one) is documented.
+- Correction (Prompt 17): the iPhone and laptop result logged under Prompt 15 had not happened. The DEVICES.md row is changed to "Not tested", and the full checklist runs against production before v1.0.0. This is the second withdrawn device result today. Lesson: a result is logged only from a message that describes what was actually done.
