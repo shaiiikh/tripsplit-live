@@ -132,7 +132,7 @@ export function PhoneApp({ code }: { code: string }) {
       <TripHero destination={room.destination} days={room.days} months={room.months} count={friends.length} />
       {banner}
       {closed && <Banner tone="danger">This trip is closed. The totals below are final.</Banner>}
-      {me?.approval === "pending" && <Banner>The host will approve your name in a moment. Your share is a preview until then.</Banner>}
+      {me?.approval === "pending" && <Banner>Waiting for the host to tap Approve on the big screen. Your share is a preview until then.</Banner>}
 
       <div className="flex flex-col gap-6 lg:grid lg:grid-cols-2 lg:items-start">
         <div className="flex flex-col gap-6">
