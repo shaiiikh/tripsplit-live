@@ -121,6 +121,8 @@ Kept as history: the owner reviewed v1 on production and asked for an Apple HIG 
 - **`lib/money` is pure functions on whole rupees, with no I/O.** Every rule in SPEC 3 is unit tested, including a 1,000-room randomised check that shares always add up exactly to the total. The server is the only place shares are computed; phones receive the results.
 - **One amount parser for browser and server (`parseAmount`).** It accepts what people actually type or paste: commas in correct thousands or lakh grouping (5,000 or 1,00,000), "Rs" or "PKR" before or after, the "/-" ending, Urdu and Arabic digits, full-width digits, ".00", and invisible direction marks from WhatsApp. It rejects decimals (including the Arabic decimal separator ٫ and "1.000"), misplaced commas ("1,5"), negatives, "1e9", hex, text and anything over Rs 100,000, each with its own plain message. Instant feedback on the phone and the real check on the server always agree.
 - **A share of 0 counts as "Paid", and someone who owes nothing never sees "Due now".** A share is 0 only when the total is smaller than the number of friends; SPEC 3 row 5 now says paid ≥ share wins over "Owes when paid = 0".
+- **Bulk room changes run in one SQL function with per-row version bumps switched off (`reset_room`, PR #8).** A reset deletes hundreds of rows. Bumping per row would send hundreds of Realtime pings at once, and separate calls could leave a room half reset. Instead it runs as one transaction with one bump and one ping. The switch is a transaction-local setting that only server-side SQL can set.
+
 
 ## Design system v2: Apple Human Interface Guidelines (Prompt 10)
 
