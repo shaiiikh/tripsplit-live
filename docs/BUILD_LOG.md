@@ -156,4 +156,14 @@ Build started: 1:28 PM PKT, Tuesday 1 December 2026.
   - A profane name could reach the projector inside an "injection" label.
   - The evals could pass without ever testing the model, and could write to production.
   - All are fixed (REVIEWS.md, PR #13). The one race left (two simultaneous failures counting as one) is documented.
+
+## Slice 9: Engineer view and kill switch (PR #14)
+
+- Asked for: a live panel showing every AI call, every blocked attempt, the AI budget and the exact context sent to the model, plus a switch that turns all AI off at once.
+- Built:
+  - An "Engineer view" button on the projector swaps the friends area for the panel: AI on or resting, budget left, blocked count, the last 10 blocked attempts (reason, redacted text, time, request id) and the last 10 AI calls (model, provider, prompt version, tokens, latency, valid JSON or not, request id), plus the exact context of the last plan or nudge.
+  - The kill switch is a switch on the projector; off means no model is called and names wait for the host.
+- Verified on local Supabase: the snapshot carries the calls, the blocked events (already redacted) and the budget.
+- Cut as approved at the 5:00 PM status: the cost column and trace grouping (ROADMAP 12).
+
 - Correction (Prompt 17): the iPhone and laptop result logged under Prompt 15 had not happened. The DEVICES.md row is changed to "Not tested", and the full checklist runs against production before v1.0.0. This is the second withdrawn device result today. Lesson: a result is logged only from a message that describes what was actually done.

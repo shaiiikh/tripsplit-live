@@ -8,7 +8,8 @@ import { useState, useTransition } from "react";
 import { BottomSheet } from "@/components/ui/bottom-sheet";
 import { Button } from "@/components/ui/button";
 import { Banner, ErrorState, Skeleton } from "@/components/ui/states";
-import { closeRoom, resetRoom, type ActionResult } from "./host-actions";
+import { EngineerView } from "@/features/engineer-view/engineer-view";
+import { closeRoom, resetRoom, setAiEnabled, type ActionResult } from "./host-actions";
 import { FriendsGrid } from "./friends-grid";
 import { FunFacts } from "./fun-facts";
 import { JoinQr } from "./join-qr";
@@ -31,6 +32,7 @@ export function HostDashboard() {
   const [confirm, setConfirm] = useState<Confirm>(null);
   const [actionError, setActionError] = useState<string | null>(null);
   const [busy, startTransition] = useTransition();
+  const [engineerOpen, setEngineerOpen] = useState(false);
 
   if (load.status === "loading") {
     return (
@@ -90,7 +92,9 @@ export function HostDashboard() {
           {actionError && <Banner tone="danger">{actionError}</Banner>}
           {closed && <Banner tone="danger">This room is closed. Totals are final and nobody can join or pay.</Banner>}
           <RoomTotals state={state} money={money} closed={closed} />
-          {nobody && !closed ? (
+          {engineerOpen ? (
+            <EngineerView engineer={snapshot.engineer} />
+          ) : nobody && !closed ? (
             <JoinQr code={state.code} variant="hero" />
           ) : (
             <>
@@ -104,6 +108,30 @@ export function HostDashboard() {
           {!closed && !nobody && <JoinQr code={state.code} />}
           <MoneyDonut state={state} />
           <ModerationTray roomId={roomId} pending={pending} onChange={() => void refresh()} />
+          <div className="flex items-center justify-between gap-3 rounded-card bg-surface px-4 py-3">
+            <div>
+              <p className="text-headline">AI {snapshot.engineer.aiEnabled ? "on" : "resting"}</p>
+              <p className="text-footnote text-muted">{snapshot.engineer.aiEnabled ? "Guard and AI features can run." : "No model is called. Names wait for you."}</p>
+            </div>
+            <button
+              type="button"
+              role="switch"
+              aria-checked={snapshot.engineer.aiEnabled}
+              aria-label="AI kill switch"
+              disabled={busy}
+              onClick={() => run(() => setAiEnabled(roomId, !snapshot.engineer.aiEnabled))}
+              className={`relative h-8 w-14 shrink-0 rounded-full transition-colors duration-fast ${snapshot.engineer.aiEnabled ? "bg-accent" : "bg-fill"}`}
+            >
+              <span
+                aria-hidden
+                className={`absolute top-1 size-6 rounded-full bg-white transition-transform duration-fast ease-out ${snapshot.engineer.aiEnabled ? "translate-x-7" : "translate-x-1"}`}
+                style={{ left: 0 }}
+              />
+            </button>
+          </div>
+          <Button block={false} variant={engineerOpen ? "primary" : "secondary"} aria-pressed={engineerOpen} onClick={() => setEngineerOpen((v) => !v)}>
+            {engineerOpen ? "Hide Engineer view" : "Engineer view"}
+          </Button>
           <div className="flex flex-wrap gap-2">
             <Button
               block={false}

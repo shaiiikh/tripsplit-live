@@ -262,3 +262,9 @@ The owner reviewed v1 on production and found it read as a generic dark dashboar
 - **The failure counter is read, then written, so two failures at the same moment can count as one (known race).** The worst case is one extra failed call before the cooldown, which is not worth an extra migration for a single workshop.
 - **`npm run eval` fails unless all attacks and golden cases pass, the AI guard alone labels every attack name unsafe, and every model call answered.** It refuses to run against a non-local database. The manual CI workflow gives the API keys only to the eval step.
 - **A missing AI setting means "no AI": names wait for the host instead of every join failing.**
+
+## Engineer view (slice 9)
+
+- **Engineer view replaces the friends area on the projector instead of opening as a side panel.** At 1920x1080 the right column is already full, and the class should be able to read the attacks being caught from the back row.
+- **It shows only data that is already safe to project.** Blocked text is redacted when stored, guard calls store the name's length rather than the name, and request ids are shortened to 8 characters, enough to find the matching log line.
+- **The kill switch is a projector switch stored on the room (`ai_enabled`).** It takes effect on the very next join, with no redeploy. While it is off, names are stored "unchecked" and wait for the host.
