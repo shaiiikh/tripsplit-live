@@ -48,8 +48,8 @@ export function Banner({ tone = "neutral", children }: { tone?: "neutral" | "dan
 export function GroupList({ title, footer, children, className }: { title?: string; footer?: string; children: ReactNode; className?: string }) {
   return (
     <section className={cn("flex flex-col gap-2", className)}>
-      {title && <h2 className="px-4 text-footnote uppercase text-muted">{title}</h2>}
-      <ul className="group-list overflow-hidden rounded-card bg-surface">{children}</ul>
+      {title && <h2 className="px-1 text-headline">{title}</h2>}
+      <ul className="group-list overflow-hidden rounded-card bg-surface shadow-card">{children}</ul>
       {footer && <p className="px-4 text-footnote text-muted">{footer}</p>}
     </section>
   );
@@ -63,7 +63,7 @@ type PanelProps = { title: string; body?: string; action?: ReactNode; className?
 
 export function EmptyState({ title, body, action, className }: PanelProps) {
   return (
-    <div className={cn("flex flex-col items-center gap-2 rounded-card bg-surface px-6 py-8 text-center", className)}>
+    <div className={cn("flex flex-col items-center gap-2 rounded-card bg-surface px-6 py-8 text-center shadow-card", className)}>
       <p className="text-headline">{title}</p>
       {body && <p className="max-w-sm text-subhead text-muted">{body}</p>}
       {action}
@@ -73,7 +73,7 @@ export function EmptyState({ title, body, action, className }: PanelProps) {
 
 export function ErrorState({ title, body, action, className }: PanelProps) {
   return (
-    <div role="alert" className={cn("flex flex-col items-center gap-2 rounded-card bg-surface px-6 py-8 text-center", className)}>
+    <div role="alert" className={cn("flex flex-col items-center gap-2 rounded-card bg-surface px-6 py-8 text-center shadow-card", className)}>
       <CircleAlert aria-hidden className="size-8 text-danger-text" />
       <p className="text-headline">{title}</p>
       {body && <p className="max-w-sm text-subhead text-muted">{body}</p>}

@@ -143,7 +143,7 @@ export function HostDashboard() {
           {view === "engineer" ? (
             <EngineerView engineer={snapshot.engineer} />
           ) : view === "plan" && snapshot.ai.plan ? (
-            <PlanCards plan={snapshot.ai.plan} large />
+            <PlanCards plan={snapshot.ai.plan} />
           ) : view === "nudge" && snapshot.ai.nudge ? (
             <NudgeCard nudge={snapshot.ai.nudge} />
           ) : nobody && !closed ? (

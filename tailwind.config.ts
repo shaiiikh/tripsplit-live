@@ -24,7 +24,7 @@ export default {
     fontFamily,
     fontSize: fontSize as unknown as Record<string, [string, Record<string, string>]>,
     borderRadius: { none: "0", ...radius, full: "9999px" },
-    boxShadow: { none: "none" },
+    boxShadow: { none: "none", card: "0 1px 2px rgb(16 24 40 / 0.04), 0 2px 8px rgb(16 24 40 / 0.05)", bar: "0 -1px 0 rgb(16 24 40 / 0.06)" },
     padding: spacing,
     margin: { ...spacing, auto: "auto" },
     gap: spacing,

@@ -60,15 +60,15 @@ const TINT_DARK_TEXT = "#0B7A53"; // the same green, dark enough for text on lig
 
 export const palette: { light: Palette; dark: Palette } = {
   light: {
-    bg: "#F2F2F7",
+    bg: "#EEF2F6", // soft grey-blue page (fintech apps), white cards float on it
     surface: "#FFFFFF",
-    surface2: "#F2F2F7",
-    raised: "#F2F2F7", // iOS grouped sheets: white rows sit on a light grey sheet
+    surface2: "#F3F5F9",
+    raised: "#EEF2F6", // sheets use the page colour so white rows sit on it
     text: "#000000",
     muted: "#6C6C70",
     faint: "#A2A2A7",
-    separator: "#C6C6C8",
-    fill: "#E3E3E8",
+    separator: "#DDE2EA",
+    fill: "#E2E7EE",
     accent: TINT_DARK_TEXT,
     onAccent: "#FFFFFF",
     accentText: TINT_DARK_TEXT,
@@ -199,8 +199,8 @@ export const spacing = {
 export const radius = {
   sm: px(8),
   button: px(12),
-  card: px(16),
-  sheet: px(24),
+  card: px(20),
+  sheet: px(28),
 } as const;
 
 // iOS motion: springs around stiffness 300 and damping 30; nothing longer than 400 ms.
