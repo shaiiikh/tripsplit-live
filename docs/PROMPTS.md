@@ -313,3 +313,33 @@ The owner called this "Prompt 7". It is numbered 8 because Prompt 7 was already 
 - Why: one standing instruction for the rest of the build, with a strict approval rule after PR #9 was merged on a misread.
 - What changed: docs (this entry, the approval-rule and Playwright decisions, PLAN), the payment method migration (#11); the remaining items land in their own slices.
 - PR: #11 onwards
+
+### Prompt 15 (Verify)
+
+- What I said:
+
+  > approved #12
+  >
+  > Tested on iPhone 17 Pro Max (Safari) and laptop: join, approval, mark paid with JazzCash and Raast, double tap recorded once, tabs, light and dark mode, room closed. All worked. Log this in docs/DEVICES.md.
+
+- Why: the first real device test of the phone flow.
+- What changed: docs/DEVICES.md (results rows for the iPhone and the laptop). The approval of #12 was withdrawn in Prompt 16 before merging.
+- PR: #12
+
+### Prompt 16 (Verify)
+
+- What I said:
+
+  > Not approved yet. Refine for #12 (log as a Verify prompt). Tested the host screen on my laptop:
+  > 1. A horizontal scrollbar appears at the bottom of the host page; something overflows the viewport. Nothing may overflow at 1366 or 1920 px.
+  > 2. "Where the money goes": amounts wrap onto two lines ("Rs" above "90,000"). Keep each amount on one line; give the list enough width.
+  > 3. The donut uses three near-identical greens. Use three clearly different colours (for example green, blue, orange) that match the icons, with AA contrast.
+  > 4. Layout is unbalanced: a large empty area bottom left while the right column is cramped. With 0 friends, use the left side for a large "Scan to join" panel; with friends, the friends grid fills it.
+  > 5. "Waiting for friends" appears twice. Show it once.
+  > 6. With 0 friends, "Each person" and "Still owed" show Rs 0. Show "—" with "Waits for friends" instead.
+  > 7. "Approve 0 clean" shows with nobody waiting. Hide the button when there is nothing to approve.
+  > Phone test results: [write what happened on your iPhone].
+
+- Why: the owner's laptop test of the projector found layout, chart and empty-state problems.
+- What changed: features/room/host-dashboard.tsx, room-totals.tsx, money-donut.tsx, categories.tsx, join-qr.tsx, moderation-tray.tsx, features/friends/trip-tab.tsx, lib/design/tokens.ts (category colours). The "Phone test results" line was an unfilled template, so no phone result is logged from it; the phone results come from Prompt 15.
+- PR: #12

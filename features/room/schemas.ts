@@ -2,6 +2,7 @@
 // database returns. Shared by server actions and screens, so both agree on every field.
 import { z } from "zod";
 import { parseAmount } from "@/lib/money/amount";
+import { PAYMENT_METHODS, paymentMethodLabel, type PaymentMethod } from "./labels";
 
 const MAX_COST_PKR = 5_000_000;
 
@@ -47,16 +48,8 @@ export const tripSetupSchema = z
 
 export type TripSetup = z.output<typeof tripSetupSchema>;
 
-export const paymentMethodSchema = z.enum(["jazzcash", "easypaisa", "sadapay", "nayapay", "bank_transfer"]);
-export type PaymentMethod = z.infer<typeof paymentMethodSchema>;
-
-export const paymentMethodLabel: Record<PaymentMethod, string> = {
-  jazzcash: "JazzCash",
-  easypaisa: "Easypaisa",
-  sadapay: "SadaPay",
-  nayapay: "NayaPay",
-  bank_transfer: "Bank transfer",
-};
+export const paymentMethodSchema = z.enum(PAYMENT_METHODS);
+export { paymentMethodLabel, type PaymentMethod };
 
 // What `room_public_state` returns (SPEC 4.3.1): no ids of any kind.
 export const publicStateSchema = z.object({

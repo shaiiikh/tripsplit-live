@@ -144,3 +144,24 @@ Nothing needed fixing. The editor warning comes from the VS Code extension faili
 | 8 | Unchecked names showed in clear on the projector | Fixed: masked until the host taps "Show". |
 | 9 | "Edit trip" reported success on a closed room; expiry never refreshed the screen | Fixed: the update checks the row count and that the room is unexpired; the hook refreshes at `expires_at`. |
 | 10 | Reset was not atomic and flooded Realtime; login and page crashes showed raw errors | Fixed: `reset_room()` (PR #8); the login has a try/catch; `app/host/error.tsx` shows a friendly screen. |
+
+## PR #12: join and pay
+
+- Verification:
+  - Lint, typecheck, unit tests and build pass.
+  - The phone state endpoint was checked on local Supabase: no ids, 304 on an unchanged room, 404 for unknown codes.
+  - Phone page JavaScript: 181 KB gzip (accepted by the owner).
+- Fresh review, round 1: 10 findings, all fixed. Tests for the server actions are still missing; the manual checklist in DEVICES.md covers those flows for now.
+
+| # | Finding | Outcome |
+|---|---|---|
+| 1 | The outbox was cleared on temporary failures (a rate limit or a server error), losing the payment | Fixed: actions return `retry: true` for temporary failures; the outbox clears only on success or a final answer. |
+| 2 | Blocked-event inserts had no limit, so junk requests could flood the projector with pings | Fixed: blocked events are capped at 40 per room per minute. |
+| 3 | A stalled poll could block every later poll | Fixed: an 8-second `AbortSignal.timeout` on each poll. |
+| 4 | The ETag missed expiry and room identity | Fixed: room id, version, open or closed, and the caller are all in the ETag. |
+| 5 | The 304 came only after about 5 queries | Fixed: the ETag is built from one room query plus the session claims, before the full state. |
+| 6 | A live update wiped the amount being typed | Fixed: the form fills only when the sheet opens. |
+| 7 | HTML names were not logged; every 23514 was called personal data | Fixed: an `injection` event with the first 40 characters; the constraint name decides personal data versus too long. |
+| 8 | A full room and personal-data names were checked only after signing in | Fixed: the 60-friend count and the digits/@ rule run before any sign-in (the rule also runs on the phone). |
+| 9 | Errors in the phone state were ignored; "You" could be marked on the wrong row | Fixed: every query throws on error, and the "You" flag is dropped if the friend list changed between reads. |
+| 10 | Storage exceptions in in-app browsers, a key replaced on edit, tab ARIA, long names only in `title` | Fixed: storage calls in try/catch; the key is kept until the server answers (a mismatch is reported, never double counted); all tab panels render with `hidden` and arrow keys move between tabs; names wrap onto 2 lines. |

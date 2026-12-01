@@ -7,8 +7,9 @@ import { animate, useReducedMotion } from "motion/react";
 import { useEffect, useRef, useState } from "react";
 import { spring } from "@/lib/design/tokens";
 
-const pkr = new Intl.NumberFormat("en-PK", { maximumFractionDigits: 0 });
-export const formatPkr = (n: number) => pkr.format(n);
+import { formatPkr } from "@/lib/money/format";
+
+export { formatPkr };
 
 type NumberTickerProps = {
   value: number;

@@ -16,7 +16,8 @@ export async function createClient() {
       setAll(cookiesToSet) {
         try {
           cookiesToSet.forEach(({ name, value, options }) =>
-            cookieStore.set(name, value, options),
+            // httpOnly: no script in the page can read the session (phones never use the browser client).
+            cookieStore.set(name, value, { ...options, httpOnly: true }),
           );
         } catch {
           // Server Components cannot set cookies; the proxy refreshes the session instead.

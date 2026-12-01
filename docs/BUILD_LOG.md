@@ -110,3 +110,33 @@ Build started: 1:28 PM PKT, Tuesday 1 December 2026.
 
 - Asked for: Raast and Cash as payment labels, in the owner's order, still labels only.
 - Built: one migration adding the two enum values, regenerated types, and a database test (Raast and Cash accepted, an unknown method refused).
+
+## Slice 7: join and pay (PR #12)
+
+- Asked for: the phone screen (Prompt 12): trip hero, the "Your share" card, People / Trip / Summary tabs, and a Liquid Glass "Mark as paid" bar. Joining with validation, exactly-once payments, polling, an offline outbox and every designed state.
+- Built:
+  - `/j` and `/j/<code>`.
+  - Join and pay server actions: zod, room checks and rate limits before any anonymous sign-in.
+  - A phone state endpoint with ETag and 304: the phone's own row is read through RLS with its own session, and the rest comes from the id-free database function.
+  - A localStorage outbox shared by tabs, polling every 3 seconds, and states for loading, not found, error, closed, removed, joining and pending.
+- What broke:
+  - Next.js 16 refused `/j/<code>` because `params` was awaited outside `<Suspense>`. Fixed with a Suspense shell.
+  - The phone page loaded 211 KB of gzipped JavaScript. Even the empty home page loads 171 KB (React 19 plus Next.js 16), so the brief's 150 KB budget cannot be met on this stack. Moving name rules and labels out of zod cut the phone page to 181 KB: about 10 KB of our own code on top of the framework.
+- Not done: automated device tests. The owner's global hook blocks Playwright and stays as is (Prompt 14). docs/DEVICES.md now has a manual checklist for the owner's iPhone, laptop and a budget Android.
+- What broke: the fresh review found 10 problems.
+  - The worst: the outbox dropped a payment on a temporary failure.
+  - Junk requests could flood the projector with blocked-event pings.
+  - A stalled poll could freeze a phone's updates forever.
+  - All are fixed (REVIEWS.md, PR #12).
+- Also: the owner's Playwright hook matched a line that merely started with the word "Playwright" inside a docs heredoc, and blocked the command. Docs that mention it are now written with the file tool, not the shell.
+
+- Owner's device test (Prompt 15): on an iPhone 17 Pro Max and a laptop, join, approval, payments with JazzCash and Raast, double tap, tabs, both themes and room closed all worked.
+- What broke (Prompt 16): the owner's laptop test of the projector found 7 problems.
+  - A horizontal scrollbar: the moderation rows' buttons could not wrap in the narrow right column, and the grid's flexible column had no `minmax(0, 1fr)`.
+  - Amounts wrapping onto two lines.
+  - Three near-identical greens in the donut.
+  - An empty left side with 0 friends.
+  - "Waiting for friends" shown twice, Rs 0 shown with no friends, and an "Approve 0 clean" button.
+  - All are fixed: rows that wrap, `minmax`, one-line amounts, three tested category colours (green, blue, orange), a large "Scan to join" panel while nobody has joined, "—" with "Waits for friends", and the button hidden at 0.
+- What broke: once PR #11 merged and its branch was deleted, GitHub closed the stacked PR #12. It was restored by pushing the base branch back at the same commit, reopening #12 and retargeting it to `main`. Lesson: retarget stacked PRs to `main` before merging the PR underneath.
+- Also: the guard review spotted a missing backslash in the join action (`/^d{4}$/` instead of `/^\d{4}$/`), so HTML names were never logged. Fixed here.
