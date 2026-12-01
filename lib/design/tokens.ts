@@ -30,6 +30,11 @@ export type Palette = {
   dangerText: string;
   dangerSoft: string;
   // Soft avatar backgrounds, picked from a name (decoration behind an emoji, never text).
+  // Trip cost categories (transport, hotel, food): three clearly different colours, the
+  // same on the projector donut and the phone Trip tab, each with its icon and a text label.
+  catTransport: string;
+  catHotel: string;
+  catFood: string;
   avatar0: string;
   avatar1: string;
   avatar2: string;
@@ -78,6 +83,9 @@ export const palette: { light: Palette; dark: Palette } = {
     danger: "#FF3B30",
     dangerText: "#C1000F",
     dangerSoft: mix("#FF3B30", "#FFFFFF", 0.12),
+    catTransport: "#1B7A36",
+    catHotel: "#0062CC",
+    catFood: "#B25000",
     avatar0: mix("#34C759", "#FFFFFF", 0.2),
     avatar1: mix("#FF9500", "#FFFFFF", 0.2),
     avatar2: mix("#0A84FF", "#FFFFFF", 0.18),
@@ -107,6 +115,9 @@ export const palette: { light: Palette; dark: Palette } = {
     danger: "#FF453A",
     dangerText: "#FF8A84",
     dangerSoft: mix("#FF453A", "#1C1C1E", 0.15),
+    catTransport: "#30D158",
+    catHotel: "#409CFF",
+    catFood: "#FF9F0A",
     avatar0: mix("#30D158", "#1C1C1E", 0.25),
     avatar1: mix("#FF9F0A", "#1C1C1E", 0.25),
     avatar2: mix("#0A84FF", "#1C1C1E", 0.28),
@@ -143,6 +154,9 @@ export const nonTextPairs: [keyof Palette, keyof Palette][] = [
   ["accent", "bg"],
   ["focus", "surface"],
   ["focus", "bg"],
+  ["catTransport", "surface"],
+  ["catHotel", "surface"],
+  ["catFood", "surface"],
 ];
 
 // Dynamic Type (iOS default size), in rem so it follows the phone's text size setting.

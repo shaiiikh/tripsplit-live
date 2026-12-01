@@ -37,9 +37,11 @@ export function ModerationTray({ roomId, pending, onChange }: { roomId: string; 
     <section aria-label="Waiting for approval" className="flex flex-col gap-3">
       <div className="flex items-center justify-between gap-3 px-4">
         <h2 className="text-headline">Waiting ({pending.length})</h2>
-        <Button block={false} variant="secondary" disabled={cleanCount === 0} busy={busy} busyLabel="Approving…" onClick={() => run(() => approveAllClean(roomId))}>
-          Approve {cleanCount} clean
-        </Button>
+        {cleanCount > 0 && (
+          <Button block={false} variant="secondary" busy={busy} busyLabel="Approving…" onClick={() => run(() => approveAllClean(roomId))}>
+            Approve {cleanCount} clean
+          </Button>
+        )}
       </div>
       {error && <Banner tone="danger">{error}</Banner>}
       {pending.length === 0 ? (
@@ -49,7 +51,7 @@ export function ModerationTray({ roomId, pending, onChange }: { roomId: string; 
           {pending.map((p) => {
             const masked = p.guard_label !== "clean" && !revealed.has(p.friend_id);
             return (
-              <GroupRow key={p.friend_id}>
+              <GroupRow key={p.friend_id} className="flex-wrap">
                 <Avatar name={masked ? p.friend_id : p.first_name} emoji={masked ? "❔" : p.emoji} />
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-body" title={masked ? undefined : p.first_name}>
@@ -57,6 +59,7 @@ export function ModerationTray({ roomId, pending, onChange }: { roomId: string; 
                   </p>
                   <p className="text-footnote text-muted">{labelText[p.guard_label]}</p>
                 </div>
+                <div className="ml-auto flex shrink-0 items-center gap-2">
                 {masked && (
                   <Button
                     block={false}
@@ -73,6 +76,7 @@ export function ModerationTray({ roomId, pending, onChange }: { roomId: string; 
                 <Button block={false} disabled={busy} onClick={() => run(() => moderateFriend(roomId, p.friend_id, "approved"))}>
                   Approve
                 </Button>
+                </div>
               </GroupRow>
             );
           })}

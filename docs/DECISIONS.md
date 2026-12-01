@@ -250,3 +250,5 @@ The owner reviewed v1 on production and found it read as a generic dark dashboar
 
   The brief's 150 KB target is below the framework's own floor. The practical rule is now "the phone page adds no more than 20 KB above the framework", which it meets.
 
+- **Cost categories get three clearly different colours: green transport, blue hotel, orange food (Prompt 16).** They are the same on the projector donut and the phone Trip tab, always beside an icon and a text label. Light and dark values are tested at 3:1 or more against cards. This is a deliberate exception to "one tint", because three greens could not be told apart from the back of the lab.
+- **The projector shows a large "Scan to join" panel while nobody has joined. Once friends join, the fun facts and the friends grid take that space, and the QR moves to a compact corner panel.** The screen is balanced in both states, and the join code is always visible while the room is open.

@@ -130,3 +130,13 @@ Build started: 1:28 PM PKT, Tuesday 1 December 2026.
   - All are fixed (REVIEWS.md, PR #12).
 - Also: the owner's Playwright hook matched a line that merely started with the word "Playwright" inside a docs heredoc, and blocked the command. Docs that mention it are now written with the file tool, not the shell.
 
+- Owner's device test (Prompt 15): on an iPhone 17 Pro Max and a laptop, join, approval, payments with JazzCash and Raast, double tap, tabs, both themes and room closed all worked.
+- What broke (Prompt 16): the owner's laptop test of the projector found 7 problems.
+  - A horizontal scrollbar: the moderation rows' buttons could not wrap in the narrow right column, and the grid's flexible column had no `minmax(0, 1fr)`.
+  - Amounts wrapping onto two lines.
+  - Three near-identical greens in the donut.
+  - An empty left side with 0 friends.
+  - "Waiting for friends" shown twice, Rs 0 shown with no friends, and an "Approve 0 clean" button.
+  - All are fixed: rows that wrap, `minmax`, one-line amounts, three tested category colours (green, blue, orange), a large "Scan to join" panel while nobody has joined, "—" with "Waits for friends", and the button hidden at 0.
+- What broke: once PR #11 merged and its branch was deleted, GitHub closed the stacked PR #12. It was restored by pushing the base branch back at the same commit, reopening #12 and retargeting it to `main`. Lesson: retarget stacked PRs to `main` before merging the PR underneath.
+- Also: the guard review spotted a missing backslash in the join action (`/^d{4}$/` instead of `/^\d{4}$/`), so HTML names were never logged. Fixed here.

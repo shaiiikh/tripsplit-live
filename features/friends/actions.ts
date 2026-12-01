@@ -55,7 +55,7 @@ export async function joinRoom(_prev: PhoneResult | null, form: FormData): Promi
     log("info", "phone.join", { requestId, ok: false, reason: "invalid_input", field });
     const raw = String(form.get("firstName") ?? "");
     const code = String(form.get("code") ?? "");
-    if (/[<>{}]/.test(raw) && /^d{4}$/.test(code)) {
+    if (/[<>{}]/.test(raw) && /^\d{4}$/.test(code)) {
       const room = await roomByCode(code).catch(() => null);
       if (room) await recordBlocked(room.id, requestId, "injection", raw.slice(0, 40));
     }

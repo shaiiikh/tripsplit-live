@@ -1,7 +1,9 @@
 "use client";
-// The projector dashboard, always dark: the trip header with big count-up numbers and a
-// progress bar, positive fun facts and the friends grid on the left; the QR code and room
-// code (always visible), the money donut, waiting names and room controls on the right.
+// The projector dashboard, always dark, one screen with no horizontal scrolling. The left
+// side holds the trip header (big count-ups and a progress bar), then either a large "Scan
+// to join" panel while nobody has joined, or the positive fun facts and the friends grid.
+// The right side holds the compact QR (once friends are in), the money donut, waiting
+// names and room controls. The QR and room code are always on screen while the room is open.
 import { useState, useTransition } from "react";
 import { BottomSheet } from "@/components/ui/bottom-sheet";
 import { Button } from "@/components/ui/button";
@@ -68,6 +70,7 @@ export function HostDashboard() {
 
   const { state, money, pending, roomId, facts } = snapshot;
   const closed = state.status === "closed";
+  const nobody = state.friends.length === 0;
 
   function run(action: () => Promise<ActionResult>) {
     startTransition(async () => {
@@ -80,19 +83,25 @@ export function HostDashboard() {
 
   return (
     <Frame>
-      <main className="grid grid-cols-[1fr_24rem] gap-6 p-6 2xl:grid-cols-[1fr_26rem]">
+      <main className="grid min-h-dvh grid-cols-[minmax(0,1fr)_24rem] gap-6 p-6 2xl:grid-cols-[minmax(0,1fr)_28rem]">
         <div className="flex min-w-0 flex-col gap-4">
           <h1 className="sr-only">{state.destination} trip</h1>
           {connection === "reconnecting" && <Banner>Reconnecting… the screen refreshes every few seconds until the live link is back.</Banner>}
           {actionError && <Banner tone="danger">{actionError}</Banner>}
           {closed && <Banner tone="danger">This room is closed. Totals are final and nobody can join or pay.</Banner>}
           <RoomTotals state={state} money={money} closed={closed} />
-          <FunFacts facts={facts} />
-          <FriendsGrid friends={state.friends} money={money.friends} />
+          {nobody && !closed ? (
+            <JoinQr code={state.code} variant="hero" />
+          ) : (
+            <>
+              <FunFacts facts={facts} />
+              <FriendsGrid friends={state.friends} money={money.friends} />
+            </>
+          )}
         </div>
 
-        <aside className="flex flex-col gap-4">
-          {!closed && <JoinQr code={state.code} />}
+        <aside className="flex min-w-0 flex-col gap-4">
+          {!closed && !nobody && <JoinQr code={state.code} />}
           <MoneyDonut state={state} />
           <ModerationTray roomId={roomId} pending={pending} onChange={() => void refresh()} />
           <div className="flex flex-wrap gap-2">

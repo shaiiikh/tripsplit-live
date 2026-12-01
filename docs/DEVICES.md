@@ -25,6 +25,6 @@ Each result is recorded exactly as reported, with the device, the browser and th
 
 | # | Date (PKT) | Device | Browser | Checks run | Result | Notes |
 |---|---|---|---|---|---|---|
-| 1 | | iPhone 17 Pro Max | Safari | | | |
-| 2 | | Laptop (projector) | | | | |
+| 1 | 1 Dec 2026, about 5:47 PM | iPhone 17 Pro Max | Safari | Join, approval, mark paid (JazzCash and Raast), double tap, tabs, light and dark mode, room closed (PR #12 preview) | Pass, as reported by the owner | Prompt 15 |
+| 2 | 1 Dec 2026, about 5:47 PM | Laptop (projector) | Not stated | Host side of the same run; then the host screen layout | Phone flow pass. Host layout: 7 issues (overflow, wrapping amounts, near-identical donut greens, empty left area, duplicate text, Rs 0 with no friends, "Approve 0 clean") | Prompt 16; fixed in PR #12, to be rechecked |
 | 3 | | Budget Android (before Saturday) | Chrome | | | |
