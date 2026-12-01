@@ -477,3 +477,29 @@ The owner called this "Prompt 7". It is numbered 8 because Prompt 7 was already 
 - Why: the AI switch gave no feedback while saving, and the type was a size too big.
 - What changed: the switch flips at once with a spinner in its knob until the save lands; Approve, Hide and "Approve N clean" spin on the tapped button only; text one step smaller everywhere.
 - PR: #20
+
+### Prompt 26 (Refine)
+
+- What I said:
+
+  > make the host pin presntnablea dn i am setting it to soemthig set it to [PIN redacted]
+
+  > can you fix this red and aslo the the proo file for stu
+  >
+  > Add a section near the top of README.md called "For students: how I vibe coded this". Log this as the next prompt (stage Refine). Write it in plain, simple English for first-semester students who are not programmers. It must:
+  >
+  > 1. Explain in two lines that this app was built with the same four-step loop from my SZABIST workshop slides: Brief, Build, Refine, Verify.
+  > 2. Give a short reading path, in this order, with links:
+  >    - PROMPT.md: the Brief. The one detailed prompt that started everything. Compare it with a one-line prompt like "make a trip app".
+  >    - docs/PROMPTS.md: every message I sent after that, in order, each labelled Build, Refine or Verify. Read it to see how the app changed step by step.
+  >    - docs/BUILD_LOG.md: what broke and how it was fixed, including my own mistakes.
+  >    - docs/DECISIONS.md: why I chose one option over another.
+  >    - The pull requests tab: every change was checked by tests and a review before it went live.
+  > 3. Map each loop step to one real example from PROMPTS.md: one Brief, one Build, one Refine (for example the design changes) and one Verify (for example a bug I found while testing). Link each example.
+  > 4. End with three takeaways in one line each: write a detailed brief, refine in small steps, always check the result yourself.
+  >
+  > Keep the section under 40 lines, no jargon, no claims that are not in the repo. Put the build time line right under it, from git as before.
+
+- Why: a presentable host sign-in, and a reading guide for first-semester students.
+- What changed: an iPhone-style passcode screen (PR #22; the PIN itself lives only in env vars, never in the repo). README "For students: how I vibe coded this", replacing the shorter "How I vibe coded this", with the build time under it. The red mark in VS Code is the GitHub Actions extension failing to look up a pinned action version that GitHub resolves fine (CI runs it on every PR), so the workflow was not changed.
+- PR: #22, #23

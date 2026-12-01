@@ -7,7 +7,36 @@ A group trip budget for a room full of people. Friends join from their phones wi
 Built live for a vibe coding workshop at SZABIST University, Karachi, on 5 December 2026.
 
 - Live: https://tripsplit-live.vercel.app/j (friends) and https://tripsplit-live.vercel.app/host (host, PIN)
-- Build time: v1.0.0 was built in one day, 8 h 26 min from the first prompt (1:28 PM PKT, Tuesday 1 December 2026) to the v1.0.0 tag (9:54 PM), from git timestamps. Environment setup (Node, GitHub, Supabase, Vercel) happened before 1:28 PM, and short breaks are included. The mobile-app redesign (PR #18) was built the same evening, after the tag.
+
+## For students: how I vibe coded this
+
+I built this app by talking to an AI coding assistant (Claude Code), using the same four-step loop from my SZABIST workshop slides: **Brief, Build, Refine, Verify**.
+You can follow every step yourself, because everything I typed and everything that went wrong is saved in this repo.
+
+**Reading path, in this order:**
+
+1. [PROMPT.md](PROMPT.md): the **Brief**. The one detailed prompt that started everything. Compare it with a one-line prompt like "make a trip app" and notice how much more the AI knows.
+2. [docs/PROMPTS.md](docs/PROMPTS.md): every message I sent after that, in order, each labelled Build, Refine or Verify. Read it to see how the app changed step by step.
+3. [docs/BUILD_LOG.md](docs/BUILD_LOG.md): what broke and how it was fixed, including my own mistakes.
+4. [docs/DECISIONS.md](docs/DECISIONS.md): why I chose one option over another.
+5. The [pull requests tab](https://github.com/shaiiikh/tripsplit-live/pulls?q=is%3Apr): every change was checked by automatic tests and approved by me before it went live. Changes to security and AI also got a separate review ([docs/REVIEWS.md](docs/REVIEWS.md)).
+
+**One real example of each step:**
+
+| Step | Example | What happened |
+|---|---|---|
+| Brief | [Prompt 20](docs/PROMPTS.md#prompt-20-brief) | A new brief halfway through: turn the projector screen and the phone screen into one mobile app |
+| Build | [Prompt 22](docs/PROMPTS.md#prompt-22-build) | "Show me the frontend first": the new screens, real payment logos and the correct brand names |
+| Refine | [Prompt 10](docs/PROMPTS.md#prompt-10-refine) | The first design looked like a generic dark dashboard, so I asked for an Apple-style redesign |
+| Verify | [Prompt 16](docs/PROMPTS.md#prompt-16-verify) | I tested the host screen on my laptop and found 7 problems, such as a sideways scrollbar and amounts breaking onto two lines |
+
+**Three takeaways:**
+
+1. Write a detailed brief: the AI can only build what you describe.
+2. Refine in small steps: one change at a time, checked before the next.
+3. Always check the result yourself: test it on a real phone and a real laptop, not only in the AI's summary.
+
+**Build time (from git):** v1.0.0 was built in one day, 8 h 26 min from the first prompt (1:28 PM PKT, Tuesday 1 December 2026) to the v1.0.0 tag (9:54 PM). The mobile-app redesign (PR #18) followed the same evening, from 10:04 PM to 11:11 PM. Environment setup (Node, GitHub, Supabase, Vercel) happened before 1:28 PM, and short breaks are included.
 
 ## What it does
 
@@ -78,17 +107,6 @@ One Next.js app, organised by feature (a modular monolith, see [docs/DECISIONS.m
 ## What I chose not to use, and why
 
 No embeddings, no RAG, no MCP, no tool calling and no agents. There is nothing to retrieve and nothing the model should be allowed to do: it gets a small, minimised context and may only return JSON that is validated before use. Each of those would only add attack surface. Least privilege is a design choice here, not a gap.
-
-## How I vibe coded this
-
-The whole app was built in one day with Claude Code, following the loop taught in the workshop:
-
-1. **Brief:** one written brief, [PROMPT.md](PROMPT.md), kept exactly as written.
-2. **Build:** one vertical slice per pull request, each with tests, a fresh review by a separate agent ([docs/REVIEWS.md](docs/REVIEWS.md)) and my approval.
-3. **Refine:** every change I asked for is logged verbatim in [docs/PROMPTS.md](docs/PROMPTS.md).
-4. **Verify:** every check is real output, and every failure is written down in [docs/BUILD_LOG.md](docs/BUILD_LOG.md).
-
-Start with [docs/SPEC.md](docs/SPEC.md), [docs/PLAN.md](docs/PLAN.md) and [docs/DECISIONS.md](docs/DECISIONS.md).
 
 ## Checks
 
