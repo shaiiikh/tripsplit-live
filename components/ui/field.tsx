@@ -1,7 +1,27 @@
-// Field: a labelled input with an optional hint and an inline error that screen readers
-// announce. Every input in the app goes through this so no input is ever unlabelled.
-import { useId, type InputHTMLAttributes } from "react";
+// Form fields in the iOS style: filled rows inside a grouped card, no outlined boxes.
+// Each row has a visible label (so no input is ever unlabelled), the input below it, and
+// an error in red with an icon under the card. Use <FieldGroup> around one or more <Field>s.
+import { useId, type InputHTMLAttributes, type ReactNode } from "react";
+import { CircleAlert } from "lucide-react";
 import { cn } from "@/lib/utils";
+
+export function FieldGroup({ children, footer, className }: { children: ReactNode; footer?: ReactNode; className?: string }) {
+  return (
+    <div className={cn("flex flex-col gap-2", className)}>
+      <div className="group-list overflow-hidden rounded-card bg-surface">{children}</div>
+      {footer}
+    </div>
+  );
+}
+
+export function FieldError({ id, inset = true, children }: { id?: string; inset?: boolean; children: ReactNode }) {
+  return (
+    <p id={id} className={cn("flex items-center gap-1 text-footnote text-danger-text", inset && "px-4")}>
+      <CircleAlert aria-hidden className="size-4 shrink-0" />
+      {children}
+    </p>
+  );
+}
 
 type FieldProps = InputHTMLAttributes<HTMLInputElement> & {
   label: string;
@@ -16,30 +36,28 @@ export function Field({ label, hint, error, className, id, ...props }: FieldProp
   const errorId = error ? `${inputId}-error` : undefined;
 
   return (
-    <div className={cn("flex flex-col gap-1.5", className)}>
-      <label htmlFor={inputId} className="text-sm font-semibold text-text">
+    <div className={cn("field-row flex flex-col px-4 py-2 focus-within:bg-surface2", className)}>
+      <label htmlFor={inputId} className="text-footnote text-muted">
         {label}
       </label>
       <input
         id={inputId}
         aria-invalid={error ? true : undefined}
         aria-describedby={[hintId, errorId].filter(Boolean).join(" ") || undefined}
-        className={cn(
-          "min-h-tap w-full rounded-md border bg-surface px-3.5 text-base text-text",
-          "placeholder:text-muted",
-          error ? "border-danger" : "border-input-border",
-        )}
+        className="min-h-tap w-full bg-transparent text-body text-text outline-none placeholder:text-muted"
         {...props}
       />
       {hint && !error && (
-        <p id={hintId} className="text-xs text-muted">
+        <p id={hintId} className="pb-1 text-footnote text-muted">
           {hint}
         </p>
       )}
       {error && (
-        <p id={errorId} className="text-sm text-danger-text">
-          {error}
-        </p>
+        <div className="pb-1">
+          <FieldError id={errorId} inset={false}>
+            {error}
+          </FieldError>
+        </div>
       )}
     </div>
   );

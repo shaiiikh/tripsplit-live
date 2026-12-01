@@ -144,3 +144,58 @@ The owner called this "Prompt 7". It is numbered 8 because Prompt 7 was already 
 - Why: the bottom sheet's keyboard and swipe behaviour could only be confirmed on a real phone.
 - What changed: docs/DEVICES.md (new). The device model was left as a template placeholder in the message, so it is recorded as "not stated" until the owner fills it in.
 - PR: #7
+
+### Prompt 10 (Refine)
+
+- What I said:
+
+  > Refine (log as the next prompt, stage Refine). I reviewed /design on production. The visual design is not at the bar in PROMPT.md: it reads as a generic dark dashboard, not an Apple app. Rework the design system to follow Apple's Human Interface Guidelines (iOS 26), then show me /design before slice 6 merges. Tokens and components only; screens inherit.
+  >
+  > Reference apps to match in feel: Apple Wallet and Apple Cash (money), Settings (grouped lists), Fitness (big numbers), Find My (bottom sheets).
+  >
+  > 1. Backgrounds, grouped like iOS:
+  >    - Light: page #F2F2F7 (systemGroupedBackground), cards and rows #FFFFFF, tertiary #F2F2F7.
+  >    - Dark: page #000000, cards and rows #1C1C1E, raised and sheets #2C2C2E, tertiary #3A3A3C.
+  >    - Hairline separators (0.5 px on retina) between rows inside a card, never heavy borders around everything.
+  >    - Light mode is the default when the phone is in light mode. The host projector view stays dark.
+  >
+  > 2. Colour: one tint, plus Apple system colours for meaning only.
+  >    - Tint: #19B37B (my workshop green); use #0B7A53 for green text on light backgrounds. Buttons, links, toggles, focus and progress use the tint. Nothing else is coloured.
+  >    - Paid: system green #34C759 light / #30D158 dark. Partly paid: system orange #FF9500 / #FF9F0A. Owes and destructive: system red #FF3B30 / #FF453A.
+  >    - Text: label, secondaryLabel (60%), tertiaryLabel (30%) as iOS does. No teal, no salmon, no purple, no gradients on content.
+  >    - Record WCAG AA ratios for every pair in docs/DECISIONS.md.
+  >
+  > 3. Type, iOS Dynamic Type scale in px, using the system stack (-apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", Inter, system-ui, sans-serif):
+  >    Large Title 34/41 bold, Title 1 28/34, Title 2 22/28, Title 3 20/25, Headline 17/22 semibold, Body 17/22, Callout 16/21, Subhead 15/20, Footnote 13/18, Caption 12/16. Money numbers use tabular figures and SF Pro Rounded where available (fall back cleanly). Tight tracking on titles. Respect the phone's text size.
+  >
+  > 4. Layout: spacing only from 4, 8, 12, 16, 20, 24, 32. Screen margins 16 on phones, 20 on larger. Max four groups per screen. Inset grouped lists (rounded cards with rows inside) for friends and settings, like the Settings app.
+  >
+  > 5. Shape: rounder corners. Cards and grouped lists 16 px, buttons 12 px or full capsule for the main action, chips capsule, sheets 24 px top corners.
+  >
+  > 6. Controls:
+  >    - Primary button: filled tint, white label, 50 px tall, full width on phones.
+  >    - Secondary: tinted fill (tint at 12 to 15 percent) with tint label, not grey.
+  >    - Destructive: red label on a plain row or red tinted fill.
+  >    - Inputs: filled rows inside a grouped card (no outlined boxes), placeholder in tertiaryLabel, error text in red below with an icon.
+  >    - Every tap target at least 44 x 44.
+  >    - "Sending": keep full colour with an inline spinner and a short label, never a faded disabled look.
+  >
+  > 7. Status chips: capsules at least 28 px tall, 15 px semibold text, an icon plus text (check, half circle, clock), tinted fill with full-colour label. Readable from the back of a lab on the projector.
+  >
+  > 8. Liquid Glass only where Apple uses it: the bottom action bar and the sheet header. Translucent background with backdrop blur and a subtle highlight, with a solid fallback when backdrop-filter is unsupported or prefers-reduced-transparency is set. Never glass on content cards.
+  >
+  > 9. Loading: skeletons in the fill colour, clearly visible in both modes, with a gentle shimmer that stops under reduced motion.
+  >
+  > 10. Motion: iOS-like springs (stiffness about 300, damping about 30), sheets slide up with a slight overshoot, list rows insert with fade and scale from 0.98. Nothing over 400 ms.
+  >
+  > Show me /design in light and dark mode on the preview. Write the reasoning, with links to the HIG pages you used, in docs/DECISIONS.md.
+- Why: v1 met the token rules but did not look or feel like an iOS app.
+- What changed: lib/design/tokens.ts, tailwind.config.ts, app/globals.css, components/ui/*, app/design/preview.tsx, tests/unit/contrast.test.ts, docs/DECISIONS.md
+- PR: #9
+
+### Prompt 11 (Verify)
+
+- What I said: "VS Code reports: "Unable to resolve action actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1" in .github/workflows/secrets.yml line 23. Verify with gh api that this SHA is a commit in the official actions/checkout repository and matches the release tag in the comment next to it, not a commit from a fork. Check every pinned SHA in all workflows the same way and use the same verified checkout SHA in ci.yml and secrets.yml. Report the result, fix anything that does not match, and log it in REVIEWS.md."
+- Why: an editor warning raised the question of whether a pinned action could be an imposter commit from a fork.
+- What changed: docs/REVIEWS.md (verification log; no workflow change was needed)
+- PR: #9

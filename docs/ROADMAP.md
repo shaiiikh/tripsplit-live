@@ -12,3 +12,4 @@ Work that is deliberately not in v1.0.0. Each item says why it waits. Cuts made 
 | 6 | A host dashboard listing past rooms | One room per session is all the workshop needs. |
 | 7 | Push or WhatsApp nudges | The nudge is deliberately text only, and sending messages would need personal data. |
 | 8 | Upgrade Tailwind 4, TypeScript 7, ESLint 10 and lucide 1.x, then remove the major-version ignore in `.github/dependabot.yml` (after 6 December) | Each has breaking changes; not worth the risk before the live workshop. |
+| 9 | Opt in to iOS Dynamic Type (`font: -apple-system-body`) and re-check every screen at the largest text sizes | rem sizes already follow Safari's text-size setting; the system setting needs testing on real iPhones. |

@@ -1,4 +1,5 @@
-// Every text pair meets WCAG AA (4.5:1) and every control border 3:1, in both themes.
+// Every text pair meets WCAG AA (4.5:1) and every control colour 3:1, in both themes.
+// The printed table is copied into docs/DECISIONS.md.
 import { describe, expect, it } from "vitest";
 import { contrastPairs, nonTextPairs, palette } from "@/lib/design/tokens";
 
@@ -8,7 +9,7 @@ function luminance(hex: string) {
   return 0.2126 * r + 0.7152 * g + 0.0722 * b;
 }
 
-function contrast(a: string, b: string) {
+export function contrast(a: string, b: string) {
   const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x);
   return (hi + 0.05) / (lo + 0.05);
 }

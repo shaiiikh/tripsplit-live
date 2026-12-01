@@ -77,11 +77,7 @@ One line per decision and why. Newest at the bottom.
 - **gitleaks PR comments are off.** Comments would need write permission. With read-only permissions, the workflow fails on a leak and the logs say where.
 - **Cache Components and Partial Prefetching are on.** They are Next.js 16's recommended setup for new apps, and the build warns without the second flag.
 - **The MIT licence names the GitHub account (`shaiiikh`), not a personal name.** The repo is public, and the account already identifies the owner.
-- **Provisional palette:** off-white `#FAF9F6` and near-black `#141414`, with one accent, "Attabad teal", around `#0B7A75`, about 4.9:1 on the off-white.
-  - The accent is taken from the lake on the road to Hunza.
-  - It is calm and confident, and far from the purple "AI startup" look.
-  - Status uses text labels, not just colour.
-  - Final values and a full contrast table come in the design-system slice.
+- **Provisional palette (superseded by Design system v2).** The first palette used an "Attabad teal" accent; the owner replaced it with the workshop green in Prompt 10.
 
 ## Process exceptions
 
@@ -105,7 +101,9 @@ One line per decision and why. Newest at the bottom.
 - **The projector ping stays on a public broadcast channel with a random 64-character topic.** A private channel would need the host to be a Supabase user, which the owner ruled out. Someone who guessed the topic could only send or receive "changed" pings, so the host page debounces refetches (at most one every 500 ms) and only ever trusts its own host-only snapshot.
 - **Concurrency is proven by tests that race real requests.** Removing either lock makes them fail: the payment race failed 3 of 3 times and the join race 2 of 3 times without its lock.
 
-## Design system
+## Design system (v1, superseded by v2 below)
+
+Kept as history: the owner reviewed v1 on production and asked for an Apple HIG rework (Prompt 10).
 
 - **Final palette is in `lib/design/tokens.ts`; a unit test checks all 14 text and background pairs for WCAG AA in both themes (28 checks).** Contrast is proven, not eyeballed. The light accent text is a darker teal (`#0A6964`) than the fill (`#0B7A75`) so small text still passes on tinted backgrounds.
 - **Light and dark mode follow the system setting (`prefers-color-scheme`), with no theme switch and no theme script.** Students' phones already have a preference. It removes `next-themes` and a flash of the wrong theme.
@@ -124,3 +122,75 @@ One line per decision and why. Newest at the bottom.
 - **One amount parser for browser and server (`parseAmount`).** It accepts what people actually type or paste: commas in correct thousands or lakh grouping (5,000 or 1,00,000), "Rs" or "PKR" before or after, the "/-" ending, Urdu and Arabic digits, full-width digits, ".00", and invisible direction marks from WhatsApp. It rejects decimals (including the Arabic decimal separator ٫ and "1.000"), misplaced commas ("1,5"), negatives, "1e9", hex, text and anything over Rs 100,000, each with its own plain message. Instant feedback on the phone and the real check on the server always agree.
 - **A share of 0 counts as "Paid", and someone who owes nothing never sees "Due now".** A share is 0 only when the total is smaller than the number of friends; SPEC 3 row 5 now says paid ≥ share wins over "Owes when paid = 0".
 - **Bulk room changes run in one SQL function with per-row version bumps switched off (`reset_room`, PR #8).** A reset deletes hundreds of rows. Bumping per row would send hundreds of Realtime pings at once, and separate calls could leave a room half reset. Instead it runs as one transaction with one bump and one ping. The switch is a transaction-local setting that only server-side SQL can set.
+
+
+## Design system v2: Apple Human Interface Guidelines (Prompt 10)
+
+The owner reviewed v1 on production and found it read as a generic dark dashboard. v2 follows the HIG for iOS 26: Wallet and Apple Cash for money, Settings for grouped lists, Fitness for big numbers, Find My for sheets. The values come from the owner's brief, which follows Apple's published tables. The HIG pages below are linked for reference and were not re-fetched during the build.
+
+- **Grouped backgrounds, as iOS does it.** Light: page #F2F2F7, cards #FFFFFF. Dark: page #000000, cards #1C1C1E, sheets #2C2C2E, tertiary #3A3A3C. Hairline (0.5 px) separators run between rows inside a card, inset 16 px from the leading edge; there are no borders around cards. ([Color](https://developer.apple.com/design/human-interface-guidelines/color), [Lists and tables](https://developer.apple.com/design/human-interface-guidelines/lists-and-tables))
+- **The phone follows the system theme. The projector is always dark (`.theme-dark`).** Dark reads better on a projector in a lit lab.
+- **One tint, the workshop green #19B37B, plus system green, orange and red for meaning only.** Nothing else is coloured, and there are no gradients on content.
+- **Where Apple's default fails WCAG AA, we use Apple's own "Increase Contrast" style darker value. Every substitution is tested.**
+  - Light-mode tint as a fill and as text is #0B7A53. White on #19B37B is only 2.7:1, so a white button label on it would fail.
+  - Dark mode keeps #19B37B with a black label (7.8:1).
+  - secondaryLabel is #6C6C70 in light mode, not the 60% default, which is about 3.5:1 on white.
+  - Status text uses darker green, orange and red in light mode; the bright system colours are kept for icons and fills.
+  - tertiaryLabel (#A2A2A7) is used only for decoration, never for text that must be read. Placeholders use secondaryLabel.
+  - A destructive action is red text on a red tint, not white on red, which is only 3.6:1.
+  - ([Accessibility](https://developer.apple.com/design/human-interface-guidelines/accessibility))
+- **Dynamic Type in rem (Large Title 34/41 down to Caption 12/16), with Apple's tighter tracking on titles.** It follows the phone's text size setting. Money uses SF Pro Rounded where the system has it (`ui-rounded`) and tabular figures everywhere. ([Typography](https://developer.apple.com/design/human-interface-guidelines/typography))
+- **Padding, margins and gaps can only be 4, 8, 12, 16, 20, 24 or 32 px; the Tailwind theme allows nothing else.** Screen margins are 16 px on phones and 20 px on larger screens, plus the safe area. ([Layout](https://developer.apple.com/design/human-interface-guidelines/layout))
+- **Shape: cards 16 px, buttons 12 px or a capsule for the main action, chips a capsule, sheets 24 px on top.**
+- **Controls follow iOS.** ([Buttons](https://developer.apple.com/design/human-interface-guidelines/buttons))
+  - Primary: tint fill, 50 px tall, full width on phones. Secondary: a 14 to 18% tinted fill with a tint label.
+  - Inputs are filled rows inside a grouped card, with the error in red plus an icon.
+  - "Sending" keeps full colour with a spinner and a short label.
+- **Status chips are capsules 28 px tall with 15 px semibold text and an icon** (check, half circle, clock), so status never depends on colour alone and reads from the back row.
+- **Liquid Glass is used only on the bottom action bar and the sheet header.** It is translucent with a 20 px blur and a soft top highlight. A solid fallback is used where `backdrop-filter` is unsupported or `prefers-reduced-transparency` is set. Content cards are never glass. ([Materials](https://developer.apple.com/design/human-interface-guidelines/materials), [Sheets](https://developer.apple.com/design/human-interface-guidelines/sheets))
+- **Motion stays under 400 ms.** ([Motion](https://developer.apple.com/design/human-interface-guidelines/motion))
+  - Grouped-list rows insert with a CSS fade and a scale from 0.98 on an iOS spring curve (280 ms). CSS needs no JavaScript on phones.
+  - Count-ups and moving elements use Motion's spring (stiffness 300, damping 30), which settles in about 0.3 s.
+  - Sheets slide up in 380 ms with a slight overshoot.
+  - Reduced motion keeps only fades.
+- **Skeletons use the system fill colour with a soft sweep, visible in both themes, and the sweep stops under reduced motion.**
+
+### Review follow-ups (PR #9)
+
+- **Tinted fills are 14% (light) and 15% (dark), inside the brief's 12 to 15% range.** Dark error text is #FF8A84, so it still passes on a focused row (#3A3A3C).
+- **Light-mode sheets are #F2F2F7, so white form rows inside a sheet still read as a group (iOS grouped sheets).**
+- **Form rows show keyboard focus as a 3 px inset ring in the focus colour.** The input itself has no outline, because the card clips anything drawn outside it.
+- **Glass is translucent only where both `backdrop-filter` and `color-mix()` work. Everything else gets the solid sheet colour.** iOS 16.0 and 16.1, older Chrome and Samsung Internet 21 support the blur but not `color-mix()`, and would otherwise show no background at all.
+- **Safari support for `prefers-reduced-transparency` is unconfirmed (docs suggest Chromium only).** On iPhones with Reduce Transparency on, the glass may still appear, which is a visual preference, not a readability failure.
+- **Hairlines are 0.5 px only on screens of 2x or more, and 1 px elsewhere.** On the 1x projector, 0.5 px would nearly vanish.
+- **Primary buttons are full width on phones by default (`block`), as iOS does it.** Inline buttons pass `block={false}`.
+- **Arbitrary Tailwind values (`p-[13px]`) can still bypass the spacing scale.** The rule is held by review, not by tooling.
+- **"Max four groups per screen" is a screen-level rule, checked when the phone and host screens are built (slices 6 and 7).**
+- **iOS Dynamic Type: rem sizes follow Safari's own text-size setting, but not necessarily the system Dynamic Type setting** (unverified; `font: -apple-system-body` would opt in). This is on the roadmap after the workshop.
+
+### Contrast table (generated by the contrast test's formula)
+
+| Pair | Rule | Light colours | Light ratio | Dark colours | Dark ratio |
+|---|---|---|---|---|---|
+| text on bg | text 4.5:1 | #000000 / #F2F2F7 | 18.82 | #FFFFFF / #000000 | 21.00 |
+| text on surface | text 4.5:1 | #000000 / #FFFFFF | 21.00 | #FFFFFF / #1C1C1E | 17.01 |
+| text on raised | text 4.5:1 | #000000 / #F2F2F7 | 18.82 | #FFFFFF / #2C2C2E | 13.94 |
+| muted on bg | text 4.5:1 | #6C6C70 / #F2F2F7 | 4.69 | #AEAEB2 / #000000 | 9.50 |
+| muted on surface | text 4.5:1 | #6C6C70 / #FFFFFF | 5.23 | #AEAEB2 / #1C1C1E | 7.69 |
+| muted on raised | text 4.5:1 | #6C6C70 / #F2F2F7 | 4.69 | #AEAEB2 / #2C2C2E | 6.30 |
+| accentText on bg | text 4.5:1 | #0B7A53 / #F2F2F7 | 4.80 | #19B37B / #000000 | 7.78 |
+| accentText on surface | text 4.5:1 | #0B7A53 / #FFFFFF | 5.35 | #19B37B / #1C1C1E | 6.30 |
+| accentText on raised | text 4.5:1 | #0B7A53 / #F2F2F7 | 4.80 | #19B37B / #2C2C2E | 5.16 |
+| accentText on accentSoft | text 4.5:1 | #0B7A53 / #DFF4ED | 4.67 | #19B37B / #1C332C | 4.99 |
+| onAccent on accent | text 4.5:1 | #FFFFFF / #0B7A53 | 5.35 | #000000 / #19B37B | 7.78 |
+| successText on successSoft | text 4.5:1 | #1B6E2F / #E1F7E6 | 5.62 | #30D158 / #1F3727 | 6.36 |
+| warningText on warningSoft | text 4.5:1 | #9A4700 / #FFEFD9 | 5.68 | #FF9F0A / #3E301B | 6.22 |
+| dangerText on dangerSoft | text 4.5:1 | #C1000F / #FFE7E6 | 5.44 | #FF8A84 / #3E2222 | 6.33 |
+| dangerText on surface | text 4.5:1 | #C1000F / #FFFFFF | 6.41 | #FF8A84 / #1C1C1E | 7.47 |
+| text on surface2 | text 4.5:1 | #000000 / #F2F2F7 | 18.82 | #FFFFFF / #3A3A3C | 11.35 |
+| muted on surface2 | text 4.5:1 | #6C6C70 / #F2F2F7 | 4.69 | #AEAEB2 / #3A3A3C | 5.13 |
+| dangerText on surface2 | text 4.5:1 | #C1000F / #F2F2F7 | 5.75 | #FF8A84 / #3A3A3C | 4.98 |
+| accent on surface | non-text 3:1 | #0B7A53 / #FFFFFF | 5.35 | #19B37B / #1C1C1E | 6.30 |
+| accent on bg | non-text 3:1 | #0B7A53 / #F2F2F7 | 4.80 | #19B37B / #000000 | 7.78 |
+| focus on surface | non-text 3:1 | #0B7A53 / #FFFFFF | 5.35 | #19B37B / #1C1C1E | 6.30 |
+| focus on bg | non-text 3:1 | #0B7A53 / #F2F2F7 | 4.80 | #19B37B / #000000 | 7.78 |

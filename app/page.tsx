@@ -2,8 +2,8 @@
 // arrive in later slices; this page only proves the app builds and deploys.
 export default function Home() {
   return (
-    <main className="pt-safe pb-safe px-safe flex min-h-dvh items-center justify-center">
-      <h1 className="text-3xl font-semibold tracking-tight">TripSplit Live</h1>
+    <main className="pt-safe pb-safe px-screen flex min-h-dvh items-center justify-center">
+      <h1 className="text-large-title">TripSplit Live</h1>
     </main>
   );
 }

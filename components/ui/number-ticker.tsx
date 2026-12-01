@@ -46,7 +46,7 @@ export function NumberTicker({ value, format = formatPkr, className }: NumberTic
   }, [value, reduceMotion]);
 
   return (
-    <span ref={ref} className={className ? `tabular ${className}` : "tabular"}>
+    <span ref={ref} className={className ? `money ${className}` : "money"}>
       {format(firstValue)}
     </span>
   );
