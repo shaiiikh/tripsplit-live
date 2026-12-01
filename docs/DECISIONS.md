@@ -85,7 +85,7 @@ One line per decision and why. Newest at the bottom.
 
 ## Process exceptions
 
-- **Temporary CI exception (owner's decision, Prompt 4).** While GitHub Actions is blocked by a billing lock on the owner's account, a PR may merge when local lint, typecheck, test and build pass (real output in the PR) and the Vercel preview builds. Once Actions is unlocked, CI is re-run on `main` and on every PR merged under the exception (#2 onwards), and any failure is fixed before the next slice. GitHub Support ticket #5083746 was opened at 2:57 PM PKT to remove the billing lock.
+- **Temporary CI exception (owner's decision, Prompt 4).** While GitHub Actions is blocked by a billing lock on the owner's account, a PR may merge when local lint, typecheck, test and build pass (real output in the PR) and the Vercel preview builds. Once Actions is unlocked, CI is re-run on `main` and on every PR merged under the exception (#2 onwards), and any failure is fixed before the next slice. GitHub Support ticket #5083746 was opened at 2:57 PM PKT to remove the billing lock. Actions ran again at 3:02 PM PKT. The re-runs of CI and the secret scan on `main` (ece42bc) and on PR #2 all passed, so the exception is closed and normal rules apply from PR #4 onwards.
 - **The motion reviewer agent may use Read, Grep, Glob and the read-only MCP resource tool, nothing that writes.** It needs the MCP tool to read Motion's audit guide; the owner approved it as read-only.
 
 ## Database

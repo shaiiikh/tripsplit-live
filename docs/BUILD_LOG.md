@@ -46,3 +46,4 @@ Build started: 1:28 PM PKT, Tuesday 1 December 2026.
   - Rate-limit floods would have pinged the projector on every request.
   - All are fixed. Removing either lock now makes its race test fail, which proves the tests can catch the bug.
 - What broke: patching the migration with a JavaScript `replace()` turned Postgres's `$$` into `$`, because `$$` is special in replacement strings. The migration stopped applying until it was fixed. Lesson: never pass code through `replace()` with a string replacement.
+- Fixed: GitHub Actions ran again at 3:02 PM. CI and the full-history secret scan were re-run on `main` and on PR #2 (merged under the exception), and all passed. PR #4 is the first PR with green CI on GitHub itself.
