@@ -343,3 +343,21 @@ The owner called this "Prompt 7". It is numbered 8 because Prompt 7 was already 
 - Why: the owner's laptop test of the projector found layout, chart and empty-state problems.
 - What changed: features/room/host-dashboard.tsx, room-totals.tsx, money-donut.tsx, categories.tsx, join-qr.tsx, moderation-tray.tsx, features/friends/trip-tab.tsx, lib/design/tokens.ts (category colours). The "Phone test results" line was an unfilled template, so no phone result is logged from it; the phone results come from Prompt 15.
 - PR: #12
+
+### Prompt 17 (Verify)
+
+- What I said:
+
+  > approved #12
+  >
+  > I have NOT tested #12 on a device yet. Record that honestly in docs/DEVICES.md. Remind me to run the DEVICES.md checklist on my iPhone and laptop against production before tagging the release.
+  >
+  > Priority now: get the app live. No design passes yet. Fix only these host bugs inside the next PR: horizontal scrollbar on the host page, amounts wrapping in "Where the money goes", donut needs three clearly different colours, "Waiting for friends" shown twice, show "—" instead of Rs 0 with 0 friends, hide "Approve 0 clean" when nobody is waiting.
+  >
+  > Then in order: guard in the join flow, Engineer view and kill switch, seed and cleanup and docs/DEMO.md, Plan our trip and Nudge only if ready with evals by 9 PM (otherwise OFF and hidden, listed in ROADMAP.md), then README, final secret scan, tag v1.0.0, and give me the production host and join URLs.
+  >
+  > Keep PR messages short: what changed, preview link, 3-step check. Log this as the next prompt.
+
+- Why: the device result logged under Prompt 15 had not happened, and the remaining order and the Plan and Nudge deadline (9 PM) were restated.
+- What changed: docs/DEVICES.md (phone result withdrawn; run the checklist before the tag). The six host bugs listed were already fixed in PR #12 (merged).
+- PR: #13

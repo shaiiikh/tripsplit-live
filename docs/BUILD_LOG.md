@@ -165,3 +165,5 @@ Build started: 1:28 PM PKT, Tuesday 1 December 2026.
   - The kill switch is a switch on the projector; off means no model is called and names wait for the host.
 - Verified on local Supabase: the snapshot carries the calls, the blocked events (already redacted) and the budget.
 - Cut as approved at the 5:00 PM status: the cost column and trace grouping (ROADMAP 12).
+
+- Correction (Prompt 17): the iPhone and laptop result logged under Prompt 15 had not happened. The DEVICES.md row is changed to "Not tested", and the full checklist runs against production before v1.0.0. This is the second withdrawn device result today. Lesson: a result is logged only from a message that describes what was actually done.
