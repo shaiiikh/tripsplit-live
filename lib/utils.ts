@@ -1,7 +1,7 @@
-// Joins Tailwind class names and resolves conflicts (used by the shadcn components).
+// Joins class names, skipping false and empty values. Components append a caller's
+// className last; no class merging magic, so what you write is what you get.
 import { clsx, type ClassValue } from "clsx";
-import { twMerge } from "tailwind-merge";
 
 export function cn(...inputs: ClassValue[]) {
-  return twMerge(clsx(inputs));
+  return clsx(inputs);
 }

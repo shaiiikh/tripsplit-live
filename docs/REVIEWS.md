@@ -56,3 +56,21 @@ Every pull request gets two review layers before the owner approves it:
 | 6 | The payment trigger took no locks; approving after close was possible | Fixed: share locks on the room and the friend; approving needs an open room, while hiding is always allowed. |
 | 7 | The public ping channel could be subscribed to, or spoofed, by someone who knows the topic | Accepted with mitigation: the topic is random and host-only, the ping carries no data, and the host debounces refetches (SPEC 4.3.1). |
 | 8 | No database backstop for personal data; unbounded AI log text; `rate_hits` never pruned | Fixed: digit-run and "@" checks, size caps on AI logs. Pruning of `rate_hits` goes in the cleanup script (slice 11). |
+
+## PR #6: design system
+
+- Verification: lint, typecheck, 36 unit tests (contrast: 28 text checks at 4.5:1 and 8 control checks at 3:1) and build pass. Compiled CSS checked for every token class used.
+- Fresh review, round 1: 10 findings, all fixed.
+
+| # | Finding | Outcome |
+|---|---|---|
+| 1 | `surface2` became `surface-2`, so `bg-surface2` and `--c-surface2` did not exist: invisible skeletons and backgrounds | Fixed: the name conversion only splits on capitals; the compiled CSS now has the class and variable. |
+| 2 | Backdrop tap and drag called `onClose` twice | Fixed: the dialog's close event is the only caller; closing from the `open` prop is not reported back. |
+| 3 | The keyboard could cover the sheet's Save button | Fixed: `interactive-widget=resizes-content` for Android, and a `visualViewport` lift for iOS. |
+| 4 | Input borders were 1.3:1, so controls were hard to see | Fixed: a new `inputBorder` token at 3:1 or more, with 8 new contrast checks for control borders. |
+| 5 | No focusable way to close the sheet for screen-reader users | Fixed: a visible 44 px Close button. |
+| 6 | NumberTicker restarted on every render and flashed the final value | Fixed: module-level formatter, the format held in a ref, and React renders only the first value. |
+| 7 | Older engines dropped the whole transition (`allow-discrete`) | Fixed: a plain `transition` line first, so the drag snap-back still animates; open and close may snap on those engines. |
+| 8 | No scroll lock behind the sheet | Fixed: `html:has(dialog.sheet[open]) { overflow: hidden }`. |
+| 9 | A tiny wobble could count as a flick; a lost pointer capture could leave dragging stuck | Fixed: a flick needs more than 10 px; `onLostPointerCapture` ends the drag. |
+| 10 | `role="alert"` on every field error | Fixed: removed. Forms will move focus to the first invalid field. |

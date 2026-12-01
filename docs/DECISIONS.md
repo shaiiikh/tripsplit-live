@@ -104,3 +104,16 @@ One line per decision and why. Newest at the bottom.
 - **The database refuses long digit runs (Latin, Arabic or Urdu) and "@" in names and destinations, and caps the size of AI logs.** This is a backstop behind the app's own checks for "no personal data" and against unbounded rows.
 - **The projector ping stays on a public broadcast channel with a random 64-character topic.** A private channel would need the host to be a Supabase user, which the owner ruled out. Someone who guessed the topic could only send or receive "changed" pings, so the host page debounces refetches (at most one every 500 ms) and only ever trusts its own host-only snapshot.
 - **Concurrency is proven by tests that race real requests.** Removing either lock makes them fail: the payment race failed 3 of 3 times and the join race 2 of 3 times without its lock.
+
+## Design system
+
+- **Final palette is in `lib/design/tokens.ts`; a unit test checks all 14 text and background pairs for WCAG AA in both themes (28 checks).** Contrast is proven, not eyeballed. The light accent text is a darker teal (`#0A6964`) than the fill (`#0B7A75`) so small text still passes on tinted backgrounds.
+- **Light and dark mode follow the system setting (`prefers-color-scheme`), with no theme switch and no theme script.** Students' phones already have a preference. It removes `next-themes` and a flash of the wrong theme.
+- **Tokens become CSS variables through a Tailwind plugin, so components only use token names (`bg-surface`, `text-muted`).** One source of truth, and dark mode is a variable swap, not a second set of classes.
+- **System font stack, no web font.** It is native on iPhone and Android, costs zero bytes, and handles Urdu script.
+- **The starter's shadcn components, Radix packages, `class-variance-authority`, `tailwind-merge` and `tailwindcss-animate` are removed; the components are our own, written in shadcn's style.** Each started from the starter's demo pages, which are gone. Fewer bytes on phones. `cn()` no longer merges classes, because our custom token names (`text-text`, `text-display`) confuse `tailwind-merge`.
+- **The bottom sheet is a native `<dialog>`.** The browser provides the focus trap, Escape, an inert background and the top layer, with no library. The slide-up uses CSS `@starting-style`. Browsers without it (Safari before 17.5, so iOS 16 and early 17) open and close the sheet without the slide, but it works the same.
+- **Drag-to-dismiss lives on the sheet's handle only, closing on a 120 px drag or a flick faster than 0.11 px/ms.** Dragging the whole sheet would fight scrolling inside it. The thresholds follow the design skill's guidance.
+- **Number count-ups use Motion's `animate()` with a spring and update the text directly, not React state.** No re-render per frame, and reduced motion shows the final value at once.
+- **The sheet has a visible Close button, and the keyboard is handled per platform.** Android uses `interactive-widget=resizes-content`; iOS lifts the sheet by what `visualViewport` says the keyboard covers. Screen-reader users need a focusable way out, and Save must never sit behind the keyboard.
+- **Control borders have their own token (`inputBorder`), tested at 3:1.** The hairline `border` colour is for dividers only (WCAG non-text contrast).

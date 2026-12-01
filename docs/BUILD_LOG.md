@@ -47,3 +47,13 @@ Build started: 1:28 PM PKT, Tuesday 1 December 2026.
   - All are fixed. Removing either lock now makes its race test fail, which proves the tests can catch the bug.
 - What broke: patching the migration with a JavaScript `replace()` turned Postgres's `$$` into `$`, because `$$` is special in replacement strings. The migration stopped applying until it was fixed. Lesson: never pass code through `replace()` with a string replacement.
 - Fixed: GitHub Actions ran again at 3:02 PM. CI and the full-history secret scan were re-run on `main` and on PR #2 (merged under the exception), and all passed. PR #4 is the first PR with green CI on GitHub itself.
+
+## Slice 4: design system (PR #6)
+
+- Asked for: tokens for colour, type, spacing, radius, shadow and motion in one place before any screen, and every shared component built only from those tokens.
+- Built:
+  - `lib/design/tokens.ts`, turned into CSS variables by a Tailwind plugin, with a 28-check contrast test.
+  - A native `<dialog>` bottom sheet with drag-to-dismiss, a spring number ticker, Button, Field, skeletons, status chips, banners and empty and error states.
+  - A `/design` preview page.
+- Removed 7 starter components and 7 packages the app no longer needs.
+- What broke: nothing failed, but one trap was found before it bit. `tailwind-merge` treats `text-text` (colour) and `text-display` (size) as the same kind of class and silently drops one. So `cn()` no longer merges classes.
