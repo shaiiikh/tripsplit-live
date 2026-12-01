@@ -124,10 +124,8 @@ Times are target merge times (PKT). If a slice slips, the cut order at the botto
 - **Reliability:** idempotent pay action, localStorage outbox with background retry, 3-second polling with "not modified".
 - **Lists and states:** who still owes, every state from SPEC 2.2.
 - **Device checks:** phone JavaScript size check in the build output.
-- **Playwright (local):**
-  - The join and pay flow on iPhone SE, iPhone 15 Pro, Pixel 7, Galaxy S, a 320 px Android, a 1366 px laptop and a 1920 px desktop, in Chromium and WebKit.
-  - Break-the-UI cases 1, 2, 3, 4, 5 and 7 from SPEC 8: names, amounts, double tap and two tabs, refresh mid-payment, offline, closed and full, and 60 friends.
-- **Done when:** the e2e tests and unit tests are green and phone JavaScript is under 150 KB gzipped.
+- **Manual device checklist:** docs/DEVICES.md, run by the owner on an iPhone and a laptop against production. Playwright is dropped (Prompt 14).
+- **Done when:** unit tests are green and the phone JavaScript is measured (181 KB gzip, accepted by the owner).
 
 ### 8. AI client, guard and moderation (`feat/guard`)
 
@@ -175,7 +173,7 @@ Times are target merge times (PKT). If a slice slips, the cut order at the botto
   - Exact setup for Supabase, Paranine, Gemini and Vercel.
   - Mermaid architecture, the layout table, "What I chose not to use, and why", "How I vibe coded this".
 - **Demo:** docs/DEMO.md, the 5-minute flow with the try-to-break-it moments.
-- **Devices:** docs/DEVICES.md, the Playwright screenshots plus a short manual checklist against production for the host's phone and laptop. The checklist includes Firefox on Windows, as on the lab computers.
+- **Devices:** docs/DEVICES.md, the owner's manual checklist results against production, including Firefox on Windows as on the lab computers (Playwright dropped, Prompt 14).
 - **Quality:** docs/QUALITY.md, a Lighthouse run against production.
 - **Done when:**
   - The host has run the manual checklist and the results are recorded.
@@ -187,7 +185,7 @@ Times are target merge times (PKT). If a slice slips, the cut order at the botto
 
 The plan has no slack before 8 PM. Small cuts alone will not recover a slipped slice, so the larger cuts come first. These move to ROADMAP.md, in this order, and each is recorded in DECISIONS.md:
 
-1. The Playwright device matrix: keep one phone and one desktop profile in Chromium, and cover the rest with the manual checklist.
+1. The Playwright device matrix: dropped completely (Prompt 14), covered by the manual checklist.
 2. Lighthouse in QUALITY.md (keep the bundle-size check).
 3. Load test against production (keep the local run).
 4. Engineer view cost column and trace grouping (keep calls, blocked events, budget and context).

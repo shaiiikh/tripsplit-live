@@ -272,3 +272,44 @@ The owner called this "Prompt 7". It is numbered 8 because Prompt 7 was already 
 - Why: the 5:00 PM status showed about 4h15m of work against 3h left.
 - What changed: docs/PLAN.md (new go-live, priority order, cuts), docs/DECISIONS.md, docs/ROADMAP.md
 - PR: #10
+
+### Prompt 14 (Refine)
+
+- What I said:
+
+  > This message covers the rest of the build. Log it as the next prompt.
+  >
+  > APPROVAL RULE (strict): only a message from me containing the exact text "approved #N" approves PR #N. A list item, a plan step or anything else is not approval. Log honestly in BUILD_LOG.md that #9 was merged on a misread instruction before my device test.
+  >
+  > approved #10
+  >
+  > KEEP GOING WITHOUT ME: work through the remaining slices in this order, opening one PR per slice. Only stop to ask me for "approved #N". For every PR, give me the exact preview URLs (host page and phone page) and a 30-second checklist of what to look at on my iPhone 17 Pro Max and laptop.
+  >
+  > ORDER (anything unfinished at the 10:30 PM hard stop is dropped):
+  > 1. Join and pay (phone).
+  > 2. AI client, guard and moderation wired into the join flow.
+  > 3. Engineer view and kill switch.
+  > 4. Seed, cleanup script and docs/DEMO.md (I rehearse from it tomorrow; include the WiFi-failure backup using the seed button).
+  > 5. Plan our trip and Nudge with evals.
+  > 6. README, release, tag v1.0.0. Target 9:30 PM.
+  >
+  > PAYMENT METHODS in the "Mark as paid" sheet, in this order: JazzCash, Easypaisa, SadaPay, NayaPay, Raast, Bank transfer, Cash. A grid of tappable chips with simple generic icons and names, one selected at a time. No real brand logos or brand colours; it is a label only and no money moves. Never ask for or store account numbers, phone numbers or IBANs. Show the chosen method next to each friend on the projector.
+  >
+  > DESIGN: apply the Prompt 12 direction on the phone and the projector. Fun facts are positive only; never show who owes the most.
+  >
+  > AI SAFETY: an AI feature merges only with attack evals at 100% and its fresh review done. If Plan or Nudge is not ready by 10:00 PM, it ships with the kill switch OFF and hidden from the host screen, the README says so honestly, and it goes to ROADMAP.md.
+  >
+  > PLAYWRIGHT is dropped completely. I am not changing my hook. Remove it from PLAN.md, record the decision in DECISIONS.md, and do not install or run it. Instead, write a manual device checklist in docs/DEVICES.md that I run on my iPhone and laptop against the live URL: join, mark paid, double tap, two tabs, offline and back, room closed, long Urdu or emoji name, injection name, projector readable from the back. Leave a row for a budget Android that I will test before Saturday.
+  >
+  > Bundle at 181 KB: accepted.
+  >
+  > RELEASE (final PR):
+  > - README build time from git only: start 1:28 PM PKT, end at the v1.0.0 tag, total elapsed. One honest line: environment setup (Node, GitHub, Supabase, Vercel) happened before 1:28 PM, and short breaks are included.
+  > - README "How I vibe coded this" linking PROMPT.md, docs/PROMPTS.md and BUILD_LOG.md.
+  > - After-workshop checklist in README: run cleanup, rotate the Paranine, Gemini and Supabase secret keys.
+  > - Final full-history secret scan; report the result to me.
+  > - Then give me the production URLs for the host page and the phone join page, and one line saying it's ready.
+
+- Why: one standing instruction for the rest of the build, with a strict approval rule after PR #9 was merged on a misread.
+- What changed: docs (this entry, the approval-rule and Playwright decisions, PLAN), the payment method migration (#11); the remaining items land in their own slices.
+- PR: #11 onwards

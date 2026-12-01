@@ -224,3 +224,10 @@ The owner reviewed v1 on production and found it read as a generic dark dashboar
   4. Engineer view without the cost column and trace grouping.
 - **Fresh-review subagents run only on PRs that touch the guard, prompts, RLS or money (cut A).** Scripts and docs PRs get verification only. Review effort goes where a mistake would hurt students or leak data.
 - **AI safety rule: an AI feature merges only with attack evals at 100% and its fresh review done.** If Plan or Nudge is not ready by 10:00 PM, it ships switched off and hidden from the host screen, the README says so, and it goes to ROADMAP.md.
+
+## Process and testing (Prompt 14)
+
+- **Only a message from the owner containing the exact text "approved #N" approves PR #N.** PR #9 was merged on a misread priority list. A plan step or list item is never approval.
+- **Playwright is dropped completely; the owner's global hook blocks it and stays as is.** Device coverage is a manual checklist in docs/DEVICES.md, run on the owner's iPhone and laptop against production, with a row for a budget Android before Saturday. The brief's Playwright requirements move to ROADMAP.md.
+- **The phone JavaScript (181 KB gzip, about 10 KB above the framework) is accepted by the owner.**
+- **Payment methods, in the owner's order: JazzCash, Easypaisa, SadaPay, NayaPay, Raast, Bank transfer, Cash.** They are labels with generic icons, never brand logos or colours. No account numbers, phone numbers or IBANs are ever asked for or stored. Adding Raast and Cash is a schema change (an enum), so it ships first in its own PR.
