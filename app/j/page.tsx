@@ -11,8 +11,8 @@ export default function JoinPage() {
     <AppScreen className="justify-center gap-8">
       <Brand size="lg" />
       <div className="flex flex-col gap-1 px-1">
-        <h1 className="text-large-title">Join a trip</h1>
-        <p className="text-body text-muted">Enter the 4-digit code on the host&apos;s screen, or scan the QR code.</p>
+        <h1 className="text-title1 font-bold">Join a trip</h1>
+        <p className="text-subhead text-muted">Enter the 4-digit code on the host&apos;s screen, or scan the QR code.</p>
       </div>
       <CodeForm />
     </AppScreen>

@@ -61,7 +61,7 @@ export function JoinForm({ code, onJoined }: { code: string; onJoined: () => voi
       className="stagger flex flex-col gap-5"
     >
       <div className="flex flex-col gap-1 px-1">
-        <h2 className="text-title2 font-bold">Create your profile</h2>
+        <h2 className="text-title3 font-bold">Create your profile</h2>
         <p className="text-subhead text-muted">Just a first name and a face. No email, no phone number, no password.</p>
       </div>
       <input type="hidden" name="code" value={code} />

@@ -23,12 +23,16 @@ export function ModerationTray({ roomId, pending, onChange }: { roomId: string; 
   const [busy, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
   const [revealed, setRevealed] = useState<Set<string>>(new Set());
+  // Which button is working, so only that one shows a spinner.
+  const [acting, setActing] = useState<string | null>(null);
   const cleanCount = pending.filter((p) => p.guard_label === "clean").length;
 
-  function run(action: () => Promise<ActionResult>) {
+  function run(action: () => Promise<ActionResult>, key = "all") {
+    setActing(key);
     startTransition(async () => {
       const result = await action();
       setError(result.ok ? null : result.error);
+      setActing(null);
       onChange();
     });
   }
@@ -38,7 +42,7 @@ export function ModerationTray({ roomId, pending, onChange }: { roomId: string; 
       <div className="flex items-center justify-between gap-3 px-1">
         <h2 className="text-headline">Waiting ({pending.length})</h2>
         {cleanCount > 0 && (
-          <Button block={false} variant="secondary" busy={busy} busyLabel="Approving…" onClick={() => run(() => approveAllClean(roomId))}>
+          <Button block={false} variant="secondary" busy={acting === "all"} busyLabel="Approving…" disabled={busy && acting !== "all"} onClick={() => run(() => approveAllClean(roomId))}>
             Approve {cleanCount} clean
           </Button>
         )}
@@ -70,10 +74,10 @@ export function ModerationTray({ roomId, pending, onChange }: { roomId: string; 
                     <Eye aria-hidden className="size-5" />
                   </Button>
                 )}
-                <Button block={false} variant="destructive" disabled={busy} onClick={() => run(() => moderateFriend(roomId, p.friend_id, "hidden"))}>
+                <Button block={false} variant="destructive" busy={acting === `hide:${p.friend_id}`} busyLabel="Hiding…" disabled={busy && acting !== `hide:${p.friend_id}`} onClick={() => run(() => moderateFriend(roomId, p.friend_id, "hidden"), `hide:${p.friend_id}`)}>
                   Hide
                 </Button>
-                <Button block={false} disabled={busy} onClick={() => run(() => moderateFriend(roomId, p.friend_id, "approved"))}>
+                <Button block={false} busy={acting === `ok:${p.friend_id}`} busyLabel="Approving…" disabled={busy && acting !== `ok:${p.friend_id}`} onClick={() => run(() => moderateFriend(roomId, p.friend_id, "approved"), `ok:${p.friend_id}`)}>
                   Approve
                 </Button>
                 </div>

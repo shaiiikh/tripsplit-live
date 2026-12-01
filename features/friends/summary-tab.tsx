@@ -12,7 +12,7 @@ export function GroupProgress({ totals, paidCount, friendCount }: { totals: Phon
         <h2 className="text-headline">The group so far</h2>
         <span className="money text-subhead font-semibold text-accent-text">{percent}%</span>
       </div>
-      <p className="money text-title2 font-bold">
+      <p className="money text-title3 font-bold">
         Rs {formatPkr(totals.collectedPkr)} <span className="text-subhead font-normal text-muted">of Rs {formatPkr(totals.totalPkr)}</span>
       </p>
       <div role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={percent} aria-label="Share of the trip paid" className="h-2 overflow-hidden rounded-full bg-fill">
