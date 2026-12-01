@@ -59,3 +59,24 @@ Claude's twelve questions, one line each:
 - Why: the recorded start time did not match the message timestamp.
 - What changed: docs/BUILD_LOG.md
 - PR: #1
+
+### Prompt 3 (Refine)
+
+The owner called this "Prompt 2". It is numbered 3 here because the start-time correction was already logged as Prompt 2.
+
+- What I said:
+
+  > approved #1
+  >
+  > Gemini fallback models confirmed: gemini-3.5-flash-lite (guard), gemini-3.5-flash (generator). I'll add them to .env.local and Vercel myself.
+  >
+  > Two follow-ups, put them in the first slice that touches them and log this as Prompt 2:
+  > 1. Add to SPEC 4.3 exactly how phones see other friends' first names and status, and how the projector gets live updates, given phones can only read their own rows. Whatever path it is, it must expose only first name, emoji, status and amounts, never device ids or auth ids.
+  > 2. If Playwright gets cut, keep a minimal Must version: iPhone SE and a 1366 px laptop, covering join, mark paid, room closed and the long-name and double-tap cases.
+
+- Why: the spec did not say how other friends' data reaches phones and the projector without leaking ids, and the Playwright cut had no floor.
+- What changed:
+  - .env.example: fallback model IDs documented (#2).
+  - SPEC 4.3 read path: lands in the schema slice.
+  - PLAN minimal Playwright: lands in the join-and-pay slice.
+- PR: #2. The other PR numbers are added when those slices merge.

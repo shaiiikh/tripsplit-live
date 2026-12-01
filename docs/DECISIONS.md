@@ -72,6 +72,11 @@ One line per decision and why. Newest at the bottom.
 - **Paranine is paid, so "all free tiers" becomes "free tiers plus a few rupees of Paranine credit".** The Rs 500 key cap bounds the worst case.
 - **For this repo, the brief's Playwright tests and `feat/`, `fix/`, `docs/`, `chore/` branches override the author's global defaults.** The brief is the newer, project-specific decision.
 - **Firefox runs and e2e tests for rotation, split screen, zoom and resizing are Later (ROADMAP 3 and 4).** The phones in the room run Chromium or WebKit engines. Those layout cases are prevented by the fluid layout rules and checked by hand. One build day cannot also automate them without risking the Must slices.
+- **Node 26 in `.nvmrc`, `@types/node` 26.** It is Vercel's current default runtime and the local version, so CI, local and production all run the same major version.
+- **Vitest for unit tests.** It is fast, TypeScript-native, and the Vite tooling the students will meet elsewhere. `--passWithNoTests` is temporary until the money slice adds the first tests.
+- **gitleaks PR comments are off.** Comments would need write permission. With read-only permissions, the workflow fails on a leak and the logs say where.
+- **Cache Components and Partial Prefetching are on.** They are Next.js 16's recommended setup for new apps, and the build warns without the second flag.
+- **The MIT licence names the GitHub account (`shaiiikh`), not a personal name.** The repo is public, and the account already identifies the owner.
 - **Provisional palette:** off-white `#FAF9F6` and near-black `#141414`, with one accent, "Attabad teal", around `#0B7A75`, about 4.9:1 on the off-white.
   - The accent is taken from the lake on the road to Hunza.
   - It is calm and confident, and far from the purple "AI startup" look.
