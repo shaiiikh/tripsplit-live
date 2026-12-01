@@ -431,3 +431,23 @@ The owner called this "Prompt 7". It is numbered 8 because Prompt 7 was already 
 - Why: build the frontend tonight, show it first, with the real payment logos and brand spellings.
 - What changed: PR #18. The official app icons for JazzCash, Easypaisa, SadaPay, NayaPay and the Raast logo from the State Bank of Pakistan site, as 96 px WebP files.
 - PR: #18
+
+### Prompt 23 (Refine)
+
+- What I said:
+
+  > use this also
+  >
+  > https://github.com/keyuchen1735-boop/amoeba-releases/releases/download/v0.1.53/Amoeba-0.1.53-win32-x64-system-setup.exe
+  >
+  > all skills that help us land a better frontend
+
+  > bro waht the point of host pin i dont undertasddn baseless
+
+  > isn;t there a phoen can bee here i can naiaget or anythigother way i cans hwocase the adn etc and why stick greena dn maek ti bright o with wihtie mode ofr thisd dmeo we nca keep the otehr on as an opionor it auotamically amtches the system default like for me it matches dark mode
+
+  > use blacjish and whitish them just like apranine or oaymatri type thing would look good cahrcoally blacka nd white type interfave
+
+- Why: polish the frontend with the design skills, show the app in a phone frame on the big screen, make it bright by default, and use a charcoal black-and-white look.
+- What changed: the design-polish review applied (press feedback, gentle entrances, reduced motion); a bug where every tab showed at once was fixed; light by default with an Appearance setting; the phone frame; the charcoal accent. Amoeba was not installed (see DECISIONS.md). The host PIN stays: it is the only thing that makes the owner the admin of a public link.
+- PR: #18
