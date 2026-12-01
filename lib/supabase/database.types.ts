@@ -199,6 +199,9 @@ isOneToOne: false
               "duplicate": boolean,"payment_id": string
             }[]
                            },
+"reset_room":
+{ Args: { "p_room_id": string }; Returns: boolean
+                           },
 "room_pending_friends":
 { Args: { "p_room_id": string }; Returns: Json
                            },

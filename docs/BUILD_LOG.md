@@ -67,3 +67,8 @@ Build started: 1:28 PM PKT, Tuesday 1 December 2026.
   - 61 tests, including a randomised check over 1,000 rooms.
 - What broke: switching to this branch while the design-system PR was open left `node_modules` out of step with the code: the design branch had removed packages that `main` still imports. Typecheck failed for reasons unrelated to this slice. Lesson: after changing dependencies on one branch, run `npm ci` when moving to another.
 - What broke: the fresh review found that the Arabic decimal separator (٫) was being deleted like a comma, so "۱۲٫۵۰" (12.50) became Rs 1,250, 100 times too much. It also found "1.000" accepted as Rs 1. Both now fail with a clear message. Lesson: a character can look like punctuation and still carry meaning.
+
+## Slice 6a: atomic room reset (PR #8)
+
+- Asked for: the host-room review showed that resetting a room row by row would flood the projector with hundreds of pings and could stop halfway. Schema changes ship in their own PR first.
+- Built: `reset_room()`, one transaction with one version bump. Three database tests: everything is emptied, the version goes up by exactly 1, and browsers cannot call it.
