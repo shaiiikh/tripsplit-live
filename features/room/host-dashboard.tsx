@@ -259,7 +259,7 @@ export function HostDashboard() {
             aria-label="AI kill switch"
             disabled={busy}
             onClick={() => run(() => setAiEnabled(roomId, !snapshot.engineer.aiEnabled))}
-            className={cn("relative h-8 w-14 shrink-0 rounded-full transition-colors duration-fast", snapshot.engineer.aiEnabled ? "bg-accent" : "bg-fill")}
+            className={cn("relative h-8 w-14 shrink-0 rounded-full transition-colors duration-fast", snapshot.engineer.aiEnabled ? "bg-success" : "bg-fill")}
           >
             <span
               aria-hidden
