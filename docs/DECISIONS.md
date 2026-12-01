@@ -290,3 +290,4 @@ The owner reviewed v1 on production and found it read as a generic dark dashboar
 
 - **The stacked PRs #13 to #16 were merged with merge commits, not squashed.** Each branch already holds the commits of the one below it; a squash would give `main` new commits that every later branch then conflicts with line by line.
 - **The README's build time is filled in after the v1.0.0 tag, from the tag's commit time.** The owner asked for the end time from git only, and the tag does not exist until the release PR has merged.
+- **"Where the money goes" is the last card in the projector's side column.** The host's controls (waiting names, AI switch, AI features, what to show, room buttons) must fit a laptop screen without scrolling; the donut is the one card that can sit below the fold.

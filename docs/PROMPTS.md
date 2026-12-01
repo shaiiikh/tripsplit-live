@@ -376,3 +376,17 @@ The owner called this "Prompt 7". It is numbered 8 because Prompt 7 was already 
 - Why: approval of the four stacked PRs, given from the PR summaries only.
 - What changed: #13 to #16 merged in order and deployed to production; README for the release; this log.
 - PR: release PR (v1.0.0)
+
+### Prompt 19 (Refine)
+
+- What I said (during the production device test):
+
+  > bro this si so shit id ont even know how to use it
+
+  > i scanned the qr code and i have it inmy phone iadded in my name now waht
+
+  > it says thats ov er 100000 oe payment at  ttat time soemthign like thath
+
+- Why: on the first real run, the owner could not tell what to do after joining, a full-share payment was refused with no hint beforehand, and the AI and room buttons were below the fold on the laptop.
+- What changed: the phone's waiting banner says the host taps Approve on the big screen; the pay sheet shows "Up to Rs 100,000 per payment" under the amount; "Where the money goes" moved to the bottom of the projector's side column so the controls fit without scrolling. Device results logged in DEVICES.md (rows 4 and 5).
+- PR: #17
