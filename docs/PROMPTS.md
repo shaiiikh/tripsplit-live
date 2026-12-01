@@ -1,0 +1,61 @@
+# Prompt log
+
+Every message that asked for a change, in order, following the workshop loop: **Brief, Build, Refine, Verify**.
+
+- **Brief**: what to build and why.
+- **Build**: a new feature.
+- **Refine**: a change to look, wording or a value.
+- **Verify**: a bug found while testing.
+
+## Brief: the one prompt that started it
+
+The whole build started from one written brief: [PROMPT.md](../PROMPT.md). It is kept exactly as written and never edited. Claude read it, asked twelve questions, and wrote [SPEC.md](SPEC.md) and [PLAN.md](PLAN.md) from the answers before writing any code.
+
+### Prompt 1 (Brief: answers to Claude's questions)
+
+Claude's twelve questions, one line each:
+
+1. Device identity: use Supabase anonymous sign-in so RLS checks `auth.uid()`, given that the whole lab shares one public IP and the default limit is 30 anonymous sign-ins per hour per IP?
+2. AI budget: should the 10-call room budget count only the host's generator calls, with guard calls limited per device instead?
+3. Guard off, timed out or rate limited: do local checks still run, with the name waiting for manual approval?
+4. Split: do only approved names count in the split?
+5. Costs: are transport, hotel and food group totals, divided by the number of friends?
+6. Paranine: is the key funded, can the rate limit go up, and may Claude probe the models and JSON support?
+7. Gemini fallback: may Claude list the models the key can call and propose two?
+8. Supabase: does the project exist, and who applies migrations to production?
+9. Vercel: is the repo connected, and what is the production URL?
+10. Host PIN: set by the host in `.env.local` and Vercel, never in chat?
+11. Pull requests: approval given in chat as "approved #N", then Claude squash-merges?
+12. Pace: when must the Must slices be live, and how fast are approvals?
+
+- What I said:
+
+  > Log this reply in docs/PROMPTS.md as Prompt 1, stage "Brief (answers to your questions)". Record your 12 questions in one line each, then my answers. From now on, log every message I send that asks for a change, as PROMPT.md describes.
+  >
+  > Defaults on 1, 2, 3, 4, 5, 7, 10 and 11. Changes and answers:
+  >
+  > Start time: the build actually started at 1:30 PM PKT, when I sent you PROMPT.md. Change BUILD_LOG.md to 1:30. Every time must match reality.
+  >
+  > 6. Paranine: funded, this key is capped at Rs 500 of credit, rate limit raised to 120 per minute. Yes, run GET /v1/models and one tiny JSON test per model. Never print the key. If response_format is not honoured, use strict prompting plus zod validation and record it in DECISIONS.md. If Paranine is rate limited, names fall back to local checks plus manual approval, as in your answer to 3.
+  >
+  > 8. Supabase: the project exists in Mumbai and .env.local is filled (Gemini model names left empty for you to propose). Supabase's GitHub integration is enabled on this repo: migrations in supabase/migrations are applied to production automatically when merged to main. Never run supabase link, db push or any other command against production. Local Docker for development, tests and type generation is fine. Put every schema change in its own small PR and merge it before the PR that uses it. Anonymous sign-ins are enabled and the anonymous rate limit is 300 per hour per IP.
+  > Anonymous users get the authenticated role in Supabase. Every RLS policy must check auth.uid() against the row owner, and no policy may grant access just for being authenticated. Hosts are not anonymous users; host actions go through server-side code that checks the HOST_PIN. Add captcha for anonymous sign-ins to ROADMAP.md as Later. The email provider is not used by this app: tell me if I should disable it, and check that anonymous sign-in still works with it off.
+  >
+  > 9. Vercel: imported and connected to main, function region Mumbai. Production URL: https://tripsplit-live.vercel.app. I will add env vars in Vercel myself.
+  >
+  > 12. Pace: Must slices live by 8 PM PKT today. I approve within a few minutes. Keep PRs small.
+  >
+  > Defaults list: all agreed.
+  >
+  > Go ahead with SPEC.md and PLAN.md.
+
+- Why: the brief left open choices that only the product owner can make (identity, budgets, money rules, accounts and deploy targets).
+- What changed: docs/SPEC.md, docs/PLAN.md, docs/DECISIONS.md, docs/ROADMAP.md, docs/PROMPTS.md, docs/BUILD_LOG.md
+- PR: #1
+
+### Prompt 2 (Refine)
+
+- What I said: "Correction: my PROMPT.md message was sent at 1:28 PM PKT (see its timestamp). Use 1:28 PM as the build start in BUILD_LOG.md."
+- Why: the recorded start time did not match the message timestamp.
+- What changed: docs/BUILD_LOG.md
+- PR: #1

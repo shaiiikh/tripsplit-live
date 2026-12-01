@@ -1,0 +1,13 @@
+# Roadmap (Later)
+
+Work that is deliberately not in v1.0.0. Each item says why it waits. Cuts made during the build are added here with a matching line in [DECISIONS.md](DECISIONS.md).
+
+| # | Item | Why it waits |
+|---|---|---|
+| 1 | CAPTCHA on anonymous sign-ins (Supabase supports Turnstile and hCaptcha) | The 300-per-hour limit is enough for one workshop; a CAPTCHA would slow 40 people joining at once. |
+| 2 | Playwright in CI | Runs locally for now; CI time and browser installs are not worth it before the workshop. |
+| 3 | Firefox engine in the automated device matrix | Chromium and WebKit cover the phones in the room. Firefox on the lab PCs is checked by hand in the DEVICES.md checklist for v1.0.0. |
+| 4 | Break-the-UI e2e tests for rotation, split screen, 50 to 200 percent zoom and window resizing | These are covered by fluid-layout rules and a manual check; automating them takes longer than the build day allows. |
+| 5 | Undo or edit a payment | Payments are append-only in v1 to keep idempotency and the audit trail simple. |
+| 6 | A host dashboard listing past rooms | One room per session is all the workshop needs. |
+| 7 | Push or WhatsApp nudges | The nudge is deliberately text only, and sending messages would need personal data. |
