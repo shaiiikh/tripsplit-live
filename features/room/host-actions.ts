@@ -204,3 +204,14 @@ export async function resetRoom(roomId: string): Promise<ActionResult> {
     return { ok: true };
   });
 }
+
+/** The AI kill switch: off means no model is called at all for this room (names wait for the host). */
+export async function setAiEnabled(roomId: string, enabled: boolean): Promise<ActionResult> {
+  return hostAction(enabled ? "ai_on" : "ai_off", async (requestId) => {
+    if (!uuid.safeParse(roomId).success) return { ok: false, error: "Unknown room." };
+    const { error } = await adminClient().from("rooms").update({ ai_enabled: enabled }).eq("id", roomId);
+    if (error) throw error;
+    await recordHostAction(roomId, requestId, enabled ? "ai_on" : "ai_off");
+    return { ok: true };
+  });
+}
