@@ -19,7 +19,7 @@ const sha256 = (text: string) => createHash("sha256").update(text).digest();
 export function pinMatches(pin: string): boolean {
   const expected = process.env.HOST_PIN;
   if (!expected) throw new Error("HOST_PIN is missing. Set it in .env.local and in Vercel.");
-  if (!/^\d{8,}$/.test(expected)) log("warn", "host.pin_weak", { hint: "HOST_PIN should be at least 8 random digits" });
+  if (!/^\d{6}$/.test(expected)) log("warn", "host.pin_format", { hint: "HOST_PIN should be exactly 6 digits for the passcode pad" });
   return timingSafeEqual(sha256(pin), sha256(expected));
 }
 
