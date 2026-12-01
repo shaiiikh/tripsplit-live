@@ -8,6 +8,7 @@ import { formatPkr } from "@/components/ui/number-ticker";
 import { EmptyState, StatusChip } from "@/components/ui/states";
 import { spring } from "@/lib/design/tokens";
 import type { FriendMoney } from "@/lib/money/split";
+import { paymentMethodLabel } from "./labels";
 import type { PublicState } from "./schemas";
 
 const COMPACT_ABOVE = 24;
@@ -55,7 +56,11 @@ export function FriendsGrid({ friends, money }: { friends: PublicState["friends"
               <p className={compact ? "truncate text-headline" : "truncate text-title3 font-semibold"} title={friend.first_name}>
                 {friend.first_name}
               </p>
-              {!compact && <p className="money text-subhead text-muted">Rs {formatPkr(friend.paid_pkr)}</p>}
+              <p className={compact ? "truncate text-footnote text-muted" : "truncate text-subhead text-muted"}>
+                {!compact && <span className="money">Rs {formatPkr(friend.paid_pkr)}</span>}
+                {!compact && friend.last_method ? " · " : ""}
+                {friend.last_method ? paymentMethodLabel[friend.last_method] : ""}
+              </p>
             </div>
             {money[i] && <StatusChip status={money[i].status} />}
           </motion.li>

@@ -231,3 +231,21 @@ The owner reviewed v1 on production and found it read as a generic dark dashboar
 - **Playwright is dropped completely; the owner's global hook blocks it and stays as is.** Device coverage is a manual checklist in docs/DEVICES.md, run on the owner's iPhone and laptop against production, with a row for a budget Android before Saturday. The brief's Playwright requirements move to ROADMAP.md.
 - **The phone JavaScript (181 KB gzip, about 10 KB above the framework) is accepted by the owner.**
 - **Payment methods, in the owner's order: JazzCash, Easypaisa, SadaPay, NayaPay, Raast, Bank transfer, Cash.** They are labels with generic icons, never brand logos or colours. No account numbers, phone numbers or IBANs are ever asked for or stored. Adding Raast and Cash is a schema change (an enum), so it ships first in its own PR.
+
+## Phone screen (slice 7, Prompt 12)
+
+- **Supabase session cookies are httpOnly.** Phones never use the browser Supabase client, and the projector's browser client only listens to Realtime with the public key. No page script needs the session, so a script injected into a page could not steal it.
+- **Phones poll `/api/rooms/<code>/state` every 3 seconds with an ETag (the room version, plus the caller's own approval and paid amount); an unchanged room answers 304 with no body.** It is cheap enough for 60 phones on lab WiFi, and it pauses while the tab is hidden.
+- **"This row is you" is worked out on the server and sent as a flag.** The phone never receives its own or anyone else's ids.
+- **A pending friend sees a provisional share, as if they were approved next, labelled "once approved".** The number is honest about what they will owe, and it changes on approval only by the rounding rupee.
+- **The People tab chips are green "Paid", orange "Owes Rs X" and grey "Waiting" (my own name before approval).** This is the owner's spec. Orange instead of red keeps the tone friendly in front of the class.
+- **No validation library on the phone.** The name rules and payment labels live in zod-free modules that the server's zod schemas reuse, so both sides still run identical rules.
+- **JavaScript budget, measured on a production build (gzip):**
+
+  | # | Page | Size | Note |
+  |---|---|---|---|
+  | 1 | `/` (empty page) | 171 KB | React 19 plus Next.js 16 framework |
+  | 2 | `/j/<code>` (phone) | 181 KB | about 10 KB of app code |
+  | 3 | `/host` | 347 KB | Realtime client and Motion; projector only |
+
+  The brief's 150 KB target is below the framework's own floor. The practical rule is now "the phone page adds no more than 20 KB above the framework", which it meets.
