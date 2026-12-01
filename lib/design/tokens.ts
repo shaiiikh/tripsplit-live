@@ -55,25 +55,25 @@ function mix(hex: string, over: string, alpha: number): string {
   );
 }
 
-const TINT = "#19B37B"; // the workshop green
-const TINT_DARK_TEXT = "#0B7A53"; // the same green, dark enough for text on light backgrounds
+const INK = "#151618"; // charcoal: the one accent, Paymatrix-style black and white
+const PAPER = "#F2F2F3"; // near-white: the accent in dark mode
 
 export const palette: { light: Palette; dark: Palette } = {
   light: {
-    bg: "#F2F2F7",
+    bg: "#F2F3F5", // soft neutral grey page, white cards float on it
     surface: "#FFFFFF",
-    surface2: "#F2F2F7",
-    raised: "#F2F2F7", // iOS grouped sheets: white rows sit on a light grey sheet
-    text: "#000000",
+    surface2: "#F5F6F7",
+    raised: "#F2F3F5", // sheets use the page colour so white rows sit on it
+    text: "#111214",
     muted: "#6C6C70",
     faint: "#A2A2A7",
-    separator: "#C6C6C8",
-    fill: "#E3E3E8",
-    accent: TINT_DARK_TEXT,
+    separator: "#E1E3E6",
+    fill: "#E4E6E9",
+    accent: INK,
     onAccent: "#FFFFFF",
-    accentText: TINT_DARK_TEXT,
-    accentSoft: mix(TINT, "#FFFFFF", 0.14),
-    focus: TINT_DARK_TEXT,
+    accentText: INK,
+    accentSoft: "#E9EAEC",
+    focus: INK,
     success: "#34C759",
     successText: "#1B6E2F",
     successSoft: mix("#34C759", "#FFFFFF", 0.15),
@@ -92,7 +92,7 @@ export const palette: { light: Palette; dark: Palette } = {
     avatar3: mix("#FFCC00", "#FFFFFF", 0.28),
   },
   dark: {
-    bg: "#000000",
+    bg: "#0B0B0C",
     surface: "#1C1C1E",
     surface2: "#3A3A3C",
     raised: "#2C2C2E",
@@ -101,11 +101,11 @@ export const palette: { light: Palette; dark: Palette } = {
     faint: "#636366",
     separator: "#38383A",
     fill: "#3A3A3C",
-    accent: TINT,
+    accent: PAPER,
     onAccent: "#000000",
-    accentText: TINT,
-    accentSoft: mix(TINT, "#1C1C1E", 0.15),
-    focus: TINT,
+    accentText: PAPER,
+    accentSoft: "#2C2C2F",
+    focus: PAPER,
     success: "#30D158",
     successText: "#30D158",
     successSoft: mix("#30D158", "#1C1C1E", 0.15),
@@ -199,8 +199,8 @@ export const spacing = {
 export const radius = {
   sm: px(8),
   button: px(12),
-  card: px(16),
-  sheet: px(24),
+  card: px(20),
+  sheet: px(28),
 } as const;
 
 // iOS motion: springs around stiffness 300 and damping 30; nothing longer than 400 ms.

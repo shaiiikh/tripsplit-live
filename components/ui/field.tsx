@@ -8,7 +8,7 @@ import { cn } from "@/lib/utils";
 export function FieldGroup({ children, footer, className }: { children: ReactNode; footer?: ReactNode; className?: string }) {
   return (
     <div className={cn("flex flex-col gap-2", className)}>
-      <div className="group-list overflow-hidden rounded-card bg-surface">{children}</div>
+      <div className="group-list overflow-hidden rounded-card bg-surface shadow-card">{children}</div>
       {footer}
     </div>
   );

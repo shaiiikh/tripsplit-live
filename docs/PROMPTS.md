@@ -390,3 +390,64 @@ The owner called this "Prompt 7". It is numbered 8 because Prompt 7 was already 
 - Why: on the first real run, the owner could not tell what to do after joining, a full-share payment was refused with no hint beforehand, and the AI and room buttons were below the fold on the laptop.
 - What changed: the phone's waiting banner says the host taps Approve on the big screen; the pay sheet shows "Up to Rs 100,000 per payment" under the amount; "Where the money goes" moved to the bottom of the projector's side column so the controls fit without scrolling. Device results logged in DEVICES.md (rows 4 and 5).
 - PR: #17
+
+### Prompt 20 (Brief)
+
+- What I said:
+
+  > i wont show on proehctor nad on prject also i want ot show the mbile view sicne it is mbiel aapp id ont want that iw ant one thign both for phone and this and if users scan it it open doriectly and no code or anythign thafirsst they cshuld sign up and ll prorper auth then ther are tw plan trip like the plana dmin does this and then there is code genrated there that i will haev on my scnreen i wiltheyc an cop adn join my thign adn etc
+
+  Answers to the follow-up questions: sign-up is "Name + emoji, no password"; only the owner creates trips (admin by PIN); start tonight.
+
+  > approved #17
+  > go
+
+- Why: the owner wants one mobile app on every screen instead of a projector dashboard, with the admin planning the trip and sharing a code.
+- What changed: #17 merged and v1.0.0 tagged; the rebuild planned as visuals only (no server, database or security changes).
+- PR: #17, #18
+
+### Prompt 21 (Refine)
+
+- What I said:
+
+  > we can say that it took me 1 day to build it etc also the emojis should eb from apple use apple emojis ios 27
+
+- Why: the README build-time line, and the emoji style.
+- What changed: the README says v1.0.0 was built in one day (from git times). Apple's emoji artwork is not licensed for use outside Apple devices, so the 24 avatar emojis use Microsoft Fluent 3D (MIT).
+- PR: #18
+
+### Prompt 22 (Build)
+
+- What I said:
+
+  > go plan
+  > no tdo verthign tonight so i can say ivibe coded this app in first hsow me frotnend how ti tlooks thten ai pprove thne we mve on backendmainly would looks ame i belive ine ther are not goign to be any relasuers so itis sup to you bu i need rela ajxzzcash nayapay dapdayd lgoos and the way they anem it like SadaPay not Sadapay
+
+  > so i can pthc like i took out 1 day and i cosecutly give it 5-6 hours in ttoal and it built me this app blah blah
+
+  > rmemebe frotnend wisn their heears and mtoivata tehtm toelarn soemthign fromthe workshiop
+  > theyd ont car aebout the abckend thye cacre abforntned
+
+- Why: build the frontend tonight, show it first, with the real payment logos and brand spellings.
+- What changed: PR #18. The official app icons for JazzCash, Easypaisa, SadaPay, NayaPay and the Raast logo from the State Bank of Pakistan site, as 96 px WebP files.
+- PR: #18
+
+### Prompt 23 (Refine)
+
+- What I said:
+
+  > use this also
+  >
+  > https://github.com/keyuchen1735-boop/amoeba-releases/releases/download/v0.1.53/Amoeba-0.1.53-win32-x64-system-setup.exe
+  >
+  > all skills that help us land a better frontend
+
+  > bro waht the point of host pin i dont undertasddn baseless
+
+  > isn;t there a phoen can bee here i can naiaget or anythigother way i cans hwocase the adn etc and why stick greena dn maek ti bright o with wihtie mode ofr thisd dmeo we nca keep the otehr on as an opionor it auotamically amtches the system default like for me it matches dark mode
+
+  > use blacjish and whitish them just like apranine or oaymatri type thing would look good cahrcoally blacka nd white type interfave
+
+- Why: polish the frontend with the design skills, show the app in a phone frame on the big screen, make it bright by default, and use a charcoal black-and-white look.
+- What changed: the design-polish review applied (press feedback, gentle entrances, reduced motion); a bug where every tab showed at once was fixed; light by default with an Appearance setting; the phone frame; the charcoal accent. Amoeba was not installed (see DECISIONS.md). The host PIN stays: it is the only thing that makes the owner the admin of a public link.
+- PR: #18

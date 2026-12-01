@@ -1,16 +1,16 @@
 "use client";
-// "Mark as paid" bottom sheet: the amount and a payment method, chosen from a grid of
-// chips with generic icons (labels only; no money moves and no account details are
-// asked for). The payment goes into the outbox first, then to the server. A temporary
-// failure keeps it in the outbox for a background retry; a final answer clears it.
+// "Mark as paid" bottom sheet: a big amount, prefilled with what is still owed (capped at
+// the per-payment limit), and a grid of payment methods with their logos (labels only; no
+// money moves and no account details are asked for). The payment goes into the outbox
+// first, then to the server; a temporary failure keeps it there for a background retry.
 import { useEffect, useRef, useState } from "react";
 import { BottomSheet } from "@/components/ui/bottom-sheet";
 import { Button } from "@/components/ui/button";
-import { Field, FieldGroup } from "@/components/ui/field";
 import { Banner } from "@/components/ui/states";
 import { parseAmount, amountErrorMessage, MAX_PAYMENT_PKR } from "@/lib/money/amount";
 import { formatPkr } from "@/lib/money/format";
-import { PAYMENT_METHODS, paymentMethodIcon, paymentMethodLabel, type PaymentMethod } from "@/features/room/labels";
+import { PAYMENT_METHODS, paymentMethodLabel, type PaymentMethod } from "@/features/room/labels";
+import { MethodTile } from "@/features/room/method-tile";
 import { cn } from "@/lib/utils";
 import { markPaid } from "./actions";
 import { clearOutbox, putOutbox, readOutbox } from "./outbox";
@@ -29,7 +29,7 @@ export function PaySheet({ code, open, suggested, onClose, onSaved }: Props) {
   useEffect(() => {
     if (open && !wasOpen.current) {
       const pending = readOutbox(code);
-      setAmount(pending?.amount ?? (suggested > 0 ? String(suggested) : ""));
+      setAmount(pending?.amount ?? (suggested > 0 ? String(Math.min(suggested, MAX_PAYMENT_PKR)) : ""));
       if (pending && (PAYMENT_METHODS as readonly string[]).includes(pending.method)) setMethod(pending.method as PaymentMethod);
       setError(null);
       setQueued(false);
@@ -63,28 +63,39 @@ export function PaySheet({ code, open, suggested, onClose, onSaved }: Props) {
   return (
     <BottomSheet open={open} onClose={onClose} title="Mark as paid">
       <form
-        className="flex flex-col gap-4"
+        className="flex flex-col gap-5"
         onSubmit={(event) => {
           event.preventDefault();
           if (!sending) void save();
         }}
       >
-        <FieldGroup footer={<p className="px-4 text-footnote text-muted">Up to Rs {formatPkr(MAX_PAYMENT_PKR)} per payment.</p>}>
-          <Field
-            label="Amount (Rs)"
-            inputMode="numeric"
-            enterKeyHint="done"
-            value={amount}
-            onChange={(e) => setAmount(e.target.value)}
-            error={error}
-            placeholder="5,000"
-          />
-        </FieldGroup>
+        <div className="flex flex-col items-center gap-1 rounded-card bg-surface px-4 py-5 shadow-card">
+          <label htmlFor="pay-amount" className="text-subhead font-semibold text-muted">
+            How much did you pay?
+          </label>
+          <div className="flex items-baseline justify-center gap-2">
+            <span className="money text-title2 font-semibold text-muted">Rs</span>
+            <input
+              id="pay-amount"
+              inputMode="numeric"
+              enterKeyHint="done"
+              autoComplete="off"
+              value={amount}
+              onChange={(e) => setAmount(e.target.value)}
+              placeholder="5,000"
+              aria-invalid={Boolean(error)}
+              aria-describedby="pay-amount-note"
+              className="money w-full min-w-0 max-w-[12ch] bg-transparent text-center text-[2.75rem] font-bold leading-tight text-text placeholder:text-faint focus:outline-none"
+            />
+          </div>
+          <p id="pay-amount-note" role={error ? "alert" : undefined} className={cn("text-footnote", error ? "font-semibold text-danger-text" : "text-muted")}>
+            {error ?? `Up to Rs ${formatPkr(MAX_PAYMENT_PKR)} per payment.`}
+          </p>
+        </div>
         <fieldset className="flex flex-col gap-2">
-          <legend className="px-4 pb-2 text-footnote uppercase text-muted">Paid with</legend>
+          <legend className="px-1 pb-2 text-headline">Paid with</legend>
           <div role="radiogroup" aria-label="Payment method" className="grid grid-cols-3 gap-2 sm:grid-cols-4">
             {PAYMENT_METHODS.map((m) => {
-              const Icon = paymentMethodIcon[m];
               const selected = method === m;
               return (
                 <button
@@ -94,18 +105,18 @@ export function PaySheet({ code, open, suggested, onClose, onSaved }: Props) {
                   aria-checked={selected}
                   onClick={() => setMethod(m)}
                   className={cn(
-                    "flex min-h-[4rem] flex-col items-center justify-center gap-1 rounded-button px-2 text-footnote font-semibold transition-transform duration-press active:scale-95",
-                    selected ? "bg-accent text-on-accent" : "bg-surface text-text",
+                    "press flex min-h-[5.5rem] flex-col items-center justify-center gap-2 rounded-card bg-surface px-1 text-footnote font-semibold shadow-card",
+                    selected ? "text-accent-text outline outline-2 outline-accent" : "text-text",
                   )}
                 >
-                  <Icon aria-hidden className="size-5" />
+                  <MethodTile method={m} />
                   {paymentMethodLabel[m]}
                 </button>
               );
             })}
           </div>
         </fieldset>
-        <p className="px-4 text-footnote text-muted">A label only. No money moves, and we never ask for account or phone numbers.</p>
+        <p className="px-1 text-footnote text-muted">A label only. No money moves, and we never ask for account or phone numbers.</p>
         {queued && <Banner>Saved on this phone. It will be sent as soon as the connection is back.</Banner>}
         <Button type="submit" capsule busy={sending} busyLabel="Saving…" className="sm:w-full">
           Save payment

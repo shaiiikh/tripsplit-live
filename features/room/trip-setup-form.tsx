@@ -45,7 +45,7 @@ export function TripSetupForm({ roomId, current, onDone }: Props) {
         <Field label="Months until the trip" name="months" inputMode="numeric" defaultValue={String(current?.months ?? 3)} error={errors.months} />
       </FieldGroup>
       <Button type="submit" capsule busy={pending} busyLabel="Saving…" className="sm:w-full">
-        {roomId ? "Save trip" : "Open the room"}
+        {roomId ? "Save trip" : "Create trip and get a code"}
       </Button>
     </form>
   );

@@ -5,7 +5,7 @@ import { ErrorState } from "@/components/ui/states";
 
 export default function HostError({ reset }: { error: Error; reset: () => void }) {
   return (
-    <main className="theme-dark flex min-h-dvh items-center justify-center bg-bg p-8 text-text">
+    <main className="pt-safe px-screen mx-auto flex min-h-dvh w-full max-w-md items-center justify-center">
       <ErrorState
         title="The host screen hit a problem"
         body="Your room and everyone's payments are safe. Try again."

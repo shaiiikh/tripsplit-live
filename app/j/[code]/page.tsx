@@ -16,7 +16,7 @@ export default function TripPage({ params }: { params: Promise<{ code: string }>
   return (
     <Suspense
       fallback={
-        <main className="pt-safe px-screen mx-auto flex max-w-xl flex-col gap-6 pt-4">
+        <main className="pt-safe px-screen mx-auto flex w-full max-w-md flex-col gap-5 pt-4">
           <Skeleton className="h-36 rounded-card" />
           <Skeleton className="h-48 rounded-card" />
         </main>

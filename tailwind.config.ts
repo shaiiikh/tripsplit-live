@@ -1,6 +1,6 @@
-// Tailwind theme built only from lib/design/tokens.ts. Colours become CSS variables that
-// follow the system's light or dark setting (the `.theme-dark` class forces dark, for the
-// projector). Padding, margins and gaps can only use the 4-to-32 spacing scale.
+// Tailwind theme built only from lib/design/tokens.ts. Colours become CSS variables: light
+// by default, dark when <html> has `.theme-dark` (set from the Appearance setting: Light,
+// Dark or Automatic). Padding, margins and gaps can only use the 4-to-32 spacing scale.
 import type { Config } from "tailwindcss";
 import plugin from "tailwindcss/plugin";
 import defaultTheme from "tailwindcss/defaultTheme";
@@ -17,14 +17,14 @@ const colors = Object.fromEntries(
 );
 
 export default {
-  darkMode: "media",
+  darkMode: ["class", ".theme-dark"],
   content: ["./app/**/*.{ts,tsx}", "./components/**/*.{ts,tsx}", "./features/**/*.{ts,tsx}"],
   theme: {
     colors: { transparent: "transparent", current: "currentColor", white: "#FFFFFF", black: "#000000", ...colors },
     fontFamily,
     fontSize: fontSize as unknown as Record<string, [string, Record<string, string>]>,
     borderRadius: { none: "0", ...radius, full: "9999px" },
-    boxShadow: { none: "none" },
+    boxShadow: { none: "none", card: "0 1px 2px rgb(16 24 40 / 0.04), 0 2px 8px rgb(16 24 40 / 0.05)", bar: "0 -1px 0 rgb(16 24 40 / 0.06)" },
     padding: spacing,
     margin: { ...spacing, auto: "auto" },
     gap: spacing,
@@ -42,9 +42,6 @@ export default {
     plugin(({ addBase, addUtilities }) => {
       addBase({
         ":root": { ...cssVariables(palette.light), colorScheme: "light" },
-        "@media (prefers-color-scheme: dark)": {
-          ":root": { ...cssVariables(palette.dark), colorScheme: "dark" },
-        },
         ".theme-dark": { ...cssVariables(palette.dark), colorScheme: "dark" },
       });
       addUtilities({

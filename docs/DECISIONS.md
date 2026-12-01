@@ -291,3 +291,16 @@ The owner reviewed v1 on production and found it read as a generic dark dashboar
 - **The stacked PRs #13 to #16 were merged with merge commits, not squashed.** Each branch already holds the commits of the one below it; a squash would give `main` new commits that every later branch then conflicts with line by line.
 - **The README's build time is filled in after the v1.0.0 tag, from the tag's commit time.** The owner asked for the end time from git only, and the tag does not exist until the release PR has merged.
 - **"Where the money goes" is the last card in the projector's side column.** The host's controls (waiting names, AI switch, AI features, what to show, room buttons) must fit a laptop screen without scrolling; the donut is the one card that can sit below the fold.
+
+## One mobile app (Prompts 20 to 22)
+
+- **Every screen is the phone layout, centred on a laptop or projector.** The owner shows his own host view on the big screen; there is no separate projector dashboard. This supersedes the projector design decisions above and the brief's "not a stretched phone screen" line for desktops: the newer instruction wins.
+- **Palette: black and white. A soft neutral grey page (#F2F3F5), white cards with a soft shadow, charcoal (#151618) as the one accent for buttons, tabs and switches (near-white in dark mode). Green is kept only for money that is paid, red only for my own "still owe" number, and the category and avatar tints add warmth.** The owner asked for a charcoal black-and-white look like Paymatrix (Prompt 23); every pair still passes the contrast tests.
+- **Sign-up is a first name and an emoji, with no email, phone or password.** The phone keeps its own sign-in, and the name and emoji are remembered on that phone only. Email breaks the no-personal-data rule, and Google sign-in fails inside the WhatsApp and Instagram browsers.
+- **Payment methods show the brands' official logos (their App Store icons; Raast from the State Bank of Pakistan site).** This reverses the earlier "generic icons only" rule at the owner's request (Prompt 22). The names are written the way each brand writes them.
+- **Avatar emojis are Microsoft Fluent 3D images (MIT), not Apple's.** Apple's emoji artwork is only licensed on Apple devices; Fluent 3D looks the same on every phone and on the Windows laptop.
+- **The phone has no count-up animation.** The animation library would push the phone page from 184 KB to 212 KB gzipped; the host screen keeps it.
+- **"Remind everyone who owes" covers the whole group, never one person.** A per-person reminder would single someone out in front of the class.
+- **Light is the default on every device; Dark and Automatic are a choice in Appearance, kept on that device.** The owner's laptop runs in dark mode, but the demo should be bright. A tiny build-time script applies the choice before the first paint.
+- **On a laptop or projector the app sits in a phone frame.** The big screen shows exactly what students see on their phones; the frame is a transformed box, so the fixed tab bar pins to it.
+- **Amoeba (a desktop app that manages Claude sessions) was not installed.** It is a 347 MB installer for the whole machine from an unverified account with no source code, and it would not change how the app looks.
