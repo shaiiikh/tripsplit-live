@@ -253,9 +253,14 @@ html:has(dialog.sheet[open]) {
 
 /* Phone frame on laptops and projectors (wide and tall enough). On phones the frame
    wrappers vanish (display: contents) and the app is the page. */
+.device-shell,
 .device,
 .device-scroll {
   display: contents;
+}
+.device-button,
+.device-status {
+  display: none;
 }
 @media (min-width: 48rem) and (min-height: 40rem) {
   body:has(.device) {
@@ -334,6 +339,109 @@ html:has(dialog.sheet[open]) {
   }
   .device nav {
     padding-bottom: 1.5rem;
+  }
+  /* The drawn iPhone: a thin black bezel inside a titanium edge, side buttons on the
+     shell, and a status bar beside the Dynamic Island. */
+  .device-shell {
+    position: relative;
+    display: block;
+  }
+  .device {
+    border-width: 0.625rem;
+    border-color: #0a0a0b;
+    box-shadow:
+      0 0 0 2px #3c3d42,
+      0 0 0 3.5px #a3a5ac,
+      0 0 0 5px #4a4b51,
+      0 2.5rem 5rem rgb(16 24 40 / 0.25),
+      0 0.75rem 1.5rem rgb(16 24 40 / 0.14);
+  }
+  .theme-dark .device {
+    border-color: #050506;
+    box-shadow:
+      0 0 0 2px #3c3d42,
+      0 0 0 3.5px #8d8f96,
+      0 0 0 5px #3a3b40,
+      0 2.5rem 5rem rgb(0 0 0 / 0.5),
+      0 0.75rem 1.5rem rgb(0 0 0 / 0.3);
+  }
+  .device-button {
+    position: absolute;
+    display: block;
+    width: 0.3125rem;
+    border-radius: 0.25rem;
+    background: linear-gradient(90deg, #5b5d63, #a3a5ac 50%, #5b5d63);
+  }
+  .device-button-action,
+  .device-button-volume-up,
+  .device-button-volume-down {
+    left: -0.5rem;
+  }
+  .device-button-action {
+    top: 7.25rem;
+    height: 2rem;
+  }
+  .device-button-volume-up {
+    top: 10.5rem;
+    height: 3.75rem;
+  }
+  .device-button-volume-down {
+    top: 14.75rem;
+    height: 3.75rem;
+  }
+  .device-button-power {
+    right: -0.5rem;
+    top: 11.5rem;
+    height: 5.5rem;
+  }
+  .device-status {
+    position: absolute;
+    inset: 0 0 auto 0;
+    z-index: 55;
+    display: flex;
+    height: 3.25rem;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 1.75rem 0 2.25rem;
+    background: var(--c-bg);
+    color: var(--c-text);
+  }
+  /* Sheets open in the browser's top layer, above the whole page, so on a laptop they are
+     placed over the phone's screen by hand: the frame is 24.375rem wide with a 0.625rem
+     border, min(52.75rem, 100dvh - 3rem) tall and centred, with 2.875rem inner corners.
+     The sheet sits on the screen's bottom edge and the dimmed backdrop is clipped to the
+     screen, so nothing spills outside the phone. */
+  body:has(.device) dialog.sheet {
+    inset: auto 0 calc((100dvh - min(52.75rem, 100dvh - 3rem)) / 2 + 0.625rem) 0;
+    margin: 0 auto;
+    width: 23.125rem;
+    max-width: none;
+    height: fit-content;
+    max-height: calc(min(52.75rem, 100dvh - 3rem) - 5rem);
+    border-radius: 1.5rem 1.5rem 2.875rem 2.875rem;
+    opacity: 0;
+    transform: translateY(1.5rem);
+    transition:
+      transform 320ms cubic-bezier(0.32, 0.72, 0, 1),
+      opacity 200ms ease,
+      overlay 320ms allow-discrete,
+      display 320ms allow-discrete;
+  }
+  body:has(.device) dialog.sheet[open] {
+    opacity: 1;
+    transform: translateY(var(--sheet-drag, 0px));
+  }
+  @starting-style {
+    body:has(.device) dialog.sheet[open] {
+      opacity: 0;
+      transform: translateY(1.5rem);
+    }
+  }
+  body:has(.device) dialog.sheet::backdrop {
+    clip-path: inset(
+      calc((100dvh - min(52.75rem, 100dvh - 3rem)) / 2 + 0.625rem)
+        calc((100vw - 24.375rem) / 2 + 0.625rem) round 2.875rem
+    );
   }
 }
 
