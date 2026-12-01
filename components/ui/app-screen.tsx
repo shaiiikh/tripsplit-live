@@ -5,10 +5,12 @@
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import { Brand } from "./brand";
+import { Splash } from "./splash";
 
 export function AppScreen({ children, tabBar, bar, className }: { children: ReactNode; tabBar?: ReactNode; bar?: ReactNode; className?: string }) {
   return (
     <div className="device">
+      <Splash />
       <div className="device-scroll">
         <main className={cn("pt-safe px-screen mx-auto flex min-h-dvh w-full max-w-md flex-col gap-5 pb-8", (tabBar || bar) && "pb-[7.5rem]", className)}>{children}</main>
       </div>
