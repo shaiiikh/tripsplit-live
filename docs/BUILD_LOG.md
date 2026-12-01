@@ -99,3 +99,14 @@ Build started: 1:28 PM PKT, Tuesday 1 December 2026.
   - Lesson: a green "Vercel build" check only proves the app compiled, not that pages work. Every page reads Supabase settings at request time, so a deploy with no env vars builds fine and then fails for every visitor.
   - A device result is only logged with the real model and browser, from a page that actually loaded.
 - What broke: CI never ran on PR #9's fix commit. GitHub does not run `pull_request` workflows while a PR has merge conflicts, and the docs conflicted with PR #8. Merging `main` into the branch cleared it, and CI passed. Lesson: when a PR's checks go quiet, check `mergeable` first.
+
+## Process correction (Prompt 14)
+
+- PR #9 (design system v2) was merged on a misread instruction. The owner's priority list said "1. Approve #9, host room (#10), join and pay". It was a plan step, and it was read as approval. The owner had not yet done the device test of `/design`.
+- From now on, only a message containing the exact text "approved #N" approves PR #N.
+- Lesson: approvals are exact strings, never inferred from a list.
+
+## Slice 6b: payment methods (PR #11)
+
+- Asked for: Raast and Cash as payment labels, in the owner's order, still labels only.
+- Built: one migration adding the two enum values, regenerated types, and a database test (Raast and Cash accepted, an unknown method refused).

@@ -210,7 +210,7 @@ isOneToOne: false
                            }
           }
           Enums: {
-            "ai_feature": "guard"|"plan"|"nudge","ai_outcome": "ok"|"repaired"|"fallback"|"blocked_output"|"error"|"timeout","ai_provider": "paranine"|"gemini","ai_result_status": "running"|"done"|"failed","event_kind": "blocked"|"host","event_reason": "injection"|"profanity"|"personal_data"|"rate_limit"|"oversized_amount"|"duplicate_device"|"room_full"|"room_closed"|"invalid_input","friend_status": "pending"|"approved"|"hidden","guard_label": "clean"|"profanity"|"injection"|"personal_data"|"unchecked","payment_method": "jazzcash"|"easypaisa"|"sadapay"|"nayapay"|"bank_transfer","room_status": "open"|"closed"
+            "ai_feature": "guard"|"plan"|"nudge","ai_outcome": "ok"|"repaired"|"fallback"|"blocked_output"|"error"|"timeout","ai_provider": "paranine"|"gemini","ai_result_status": "running"|"done"|"failed","event_kind": "blocked"|"host","event_reason": "injection"|"profanity"|"personal_data"|"rate_limit"|"oversized_amount"|"duplicate_device"|"room_full"|"room_closed"|"invalid_input","friend_status": "pending"|"approved"|"hidden","guard_label": "clean"|"profanity"|"injection"|"personal_data"|"unchecked","payment_method": "jazzcash"|"easypaisa"|"sadapay"|"nayapay"|"raast"|"bank_transfer"|"cash","room_status": "open"|"closed"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -330,7 +330,7 @@ export const Constants = {
           }
         },"public": {
           Enums: {
-            "ai_feature": ["guard", "plan", "nudge"],"ai_outcome": ["ok", "repaired", "fallback", "blocked_output", "error", "timeout"],"ai_provider": ["paranine", "gemini"],"ai_result_status": ["running", "done", "failed"],"event_kind": ["blocked", "host"],"event_reason": ["injection", "profanity", "personal_data", "rate_limit", "oversized_amount", "duplicate_device", "room_full", "room_closed", "invalid_input"],"friend_status": ["pending", "approved", "hidden"],"guard_label": ["clean", "profanity", "injection", "personal_data", "unchecked"],"payment_method": ["jazzcash", "easypaisa", "sadapay", "nayapay", "bank_transfer"],"room_status": ["open", "closed"]
+            "ai_feature": ["guard", "plan", "nudge"],"ai_outcome": ["ok", "repaired", "fallback", "blocked_output", "error", "timeout"],"ai_provider": ["paranine", "gemini"],"ai_result_status": ["running", "done", "failed"],"event_kind": ["blocked", "host"],"event_reason": ["injection", "profanity", "personal_data", "rate_limit", "oversized_amount", "duplicate_device", "room_full", "room_closed", "invalid_input"],"friend_status": ["pending", "approved", "hidden"],"guard_label": ["clean", "profanity", "injection", "personal_data", "unchecked"],"payment_method": ["jazzcash", "easypaisa", "sadapay", "nayapay", "raast", "bank_transfer", "cash"],"room_status": ["open", "closed"]
           }
         }
 } as const
