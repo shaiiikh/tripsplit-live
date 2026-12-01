@@ -324,6 +324,25 @@ html:has(dialog.sheet[open]) {
   }
 }
 
+/* Wrong passcode: the dots shake side to side, like iOS. */
+.shake {
+  animation: shake 380ms cubic-bezier(0.36, 0.07, 0.19, 0.97);
+}
+@keyframes shake {
+  20% {
+    transform: translateX(-10px);
+  }
+  40% {
+    transform: translateX(9px);
+  }
+  60% {
+    transform: translateX(-6px);
+  }
+  80% {
+    transform: translateX(4px);
+  }
+}
+
 /* Reduced motion: keep fades that help understanding, remove movement. */
 @media (prefers-reduced-motion: reduce) {
   *,
