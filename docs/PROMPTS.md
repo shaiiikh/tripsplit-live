@@ -119,3 +119,12 @@ The owner called this "Prompt 3". It is numbered 4 here because Prompt 3 was alr
 - Why: the exception should record how the lock is being removed.
 - What changed: docs/DECISIONS.md
 - PR: #4
+
+### Prompt 7 (Verify)
+
+The owner called this "Prompt 6". It is numbered 7 because Prompt 6 was already logged.
+
+- What I said: "approved #4. Log this as Prompt 6. Schedule: at 5:00 PM PKT, give me a short status (slices done, slices left, time per slice so far) and propose what to cut to keep 8 PM, following the plan's cut order. Do not cut anything before asking me."
+- Why: the build was running about 30 minutes behind plan, and cuts must be the owner's decision.
+- What changed: no files; a 5:00 PM status check was scheduled in the session.
+- PR: none (process only)
