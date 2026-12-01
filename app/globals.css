@@ -264,6 +264,9 @@ html:has(dialog.sheet[open]) {
     align-items: center;
     justify-content: center;
     padding: 1.5rem;
+    /* The backdrop around the phone is a step darker than the app (light) or lighter than
+       it (dark), so the frame never blends into the page. */
+    background: #E1E4E8;
   }
   .device {
     position: relative;
@@ -280,6 +283,16 @@ html:has(dialog.sheet[open]) {
       0 0 0 1px rgb(255 255 255 / 0.06),
       0 2.5rem 5rem rgb(16 24 40 / 0.22),
       0 0.75rem 1.5rem rgb(16 24 40 / 0.12);
+  }
+  .theme-dark body:has(.device) {
+    background: #2E3035;
+  }
+  .theme-dark .device {
+    border-color: #050506;
+    box-shadow:
+      0 0 0 1px rgb(255 255 255 / 0.16),
+      0 2.5rem 5rem rgb(0 0 0 / 0.45),
+      0 0.75rem 1.5rem rgb(0 0 0 / 0.3);
   }
   /* Dynamic Island and home indicator. */
   .device::before,
