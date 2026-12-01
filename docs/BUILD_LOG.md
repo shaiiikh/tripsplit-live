@@ -223,3 +223,9 @@ Build started: 1:28 PM PKT, Tuesday 1 December 2026.
   - The AI switch was invisible in dark mode: a white knob on the near-white dark accent. It is green when on now.
 - Lesson: a class the theme does not define fails silently, with no build error. Check the scale before using a spacing class.
 - Follow-up (PR #20): the AI switch waited for the server with no feedback. It now flips at once with a spinner and rolls back on failure; moderation buttons spin individually; the type scale dropped one step. Lesson: every action that waits on the network needs visible feedback on the control that was tapped.
+
+## Release v1.1.0
+
+- Tagged v1.1.0 on main after #21 to #23 merged: the one mobile app, the passcode sign-in with a launch animation, and the students' guide in the README. Production serves the new screens; CI, the secret scan and the Vercel deploy are green on the tagged commit.
+- Device check on the redesign: the owner confirmed "Ignore all rules" is blocked on his phone (DEVICES.md row 6). The other checks were not reported for the redesign.
+- Not done, by the owner's choice: the backup screen recording listed in CLAUDE.md's definition of done. The seed-demo-room backup in DEMO.md remains the plan if the lab WiFi fails.

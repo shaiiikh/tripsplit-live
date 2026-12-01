@@ -473,3 +473,13 @@ The owner called this "Prompt 7". It is numbered 8 because Prompt 7 was already 
 - Why: a presentable host sign-in, a launch animation, and a reading guide for first-semester students.
 - What changed: an iPhone-style six-digit passcode that signs in on the last digit, and a launch animation (PR #22; the PIN itself lives only in env vars, never in the repo). README "For students: how I vibe coded this", replacing the shorter "How I vibe coded this", with the build time under it. Prompts 19 to 26 written up in clear English. The red mark in VS Code is the GitHub Actions extension failing to look up a pinned action version that GitHub resolves fine (CI runs it on every PR), so the workflow was not changed.
 - PR: #22, #23
+
+### Prompt 27 (Verify)
+
+- Prompt:
+
+  > approved #21, #22 and #23. The new PIN is set in Vercel, and "Ignore all rules" is blocked on my phone. Skip the screen recording. Everything is done: tag the release.
+
+- Why: final approvals, a last check on the phone, and the release.
+- What changed: #21 to #23 merged and live; v1.1.0 tagged; the result logged in DEVICES.md (row 6).
+- PR: #21, #22, #23, #24
