@@ -176,3 +176,5 @@ Build started: 1:28 PM PKT, Tuesday 1 December 2026.
   - docs/DEMO.md: a 5-minute run-of-show, the try-to-break-it moments, and the WiFi backup.
 - Verified on local Supabase: seed created 18 friends with paid, partly paid and unpaid rows (Ayesha Rs 15,000 of Rs 15,000). Cleanup's dry run counted everything, and the real run deleted it, including an anonymous user.
 - Not built: the load test, which is not in the owner's Prompt 14 order (ROADMAP 15).
+
+- Correction (Prompt 17): the iPhone and laptop result logged under Prompt 15 had not happened. The DEVICES.md row is changed to "Not tested", and the full checklist runs against production before v1.0.0. This is the second withdrawn device result today. Lesson: a result is logged only from a message that describes what was actually done.
