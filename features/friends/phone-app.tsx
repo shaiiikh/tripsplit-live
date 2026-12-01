@@ -7,6 +7,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { House, Map as MapIcon, Users } from "lucide-react";
 import { AppScreen } from "@/components/ui/app-screen";
+import { Appearance } from "@/components/ui/appearance";
 import { Button } from "@/components/ui/button";
 import { Banner, EmptyState, ErrorState, Skeleton } from "@/components/ui/states";
 import { TabBar, TabPanel, type TabItem } from "@/components/ui/tab-bar";
@@ -145,6 +146,7 @@ export function PhoneApp({ code }: { code: string }) {
       </TabPanel>
       <TabPanel tab="trip" value={tab}>
         <TripTab room={room} totalPkr={totals.totalPkr} plan={load.state.plan} />
+        <Appearance />
       </TabPanel>
 
       {me && (

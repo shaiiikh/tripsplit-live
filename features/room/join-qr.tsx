@@ -60,7 +60,7 @@ export function JoinQr({ code, destination }: { code: string; destination: strin
       </p>
       <div className="grid w-full grid-cols-2 gap-2">
         <Button variant="secondary" capsule onClick={() => void copy()} disabled={!url}>
-          {copied ? <Check aria-hidden className="size-5" /> : <Copy aria-hidden className="size-5" />}
+          {copied ? <Check key="done" aria-hidden className="pop-in size-5" /> : <Copy key="copy" aria-hidden className="size-5" />}
           {copied ? "Copied" : "Copy link"}
         </Button>
         <Button

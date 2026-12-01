@@ -1,15 +1,19 @@
-// One phone-width column for every screen, on phones and on a laptop or projector alike:
-// the app always looks like the mobile app, centred on the grey-blue page.
+// One phone-width column for every screen. On a phone it is the page itself. On a laptop
+// or projector it sits inside a phone frame (an iPhone-sized device with a Dynamic Island
+// and home indicator), so the big screen shows exactly what students see on their phones.
+// The frame is a transformed box, so the fixed tab bar pins to the frame, not the window.
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
 
 export function AppScreen({ children, tabBar, bar, className }: { children: ReactNode; tabBar?: ReactNode; bar?: ReactNode; className?: string }) {
   return (
-    <>
-      <main className={cn("pt-safe px-screen mx-auto flex min-h-dvh w-full max-w-md flex-col gap-5 pb-8", (tabBar || bar) && "pb-28", className)}>{children}</main>
+    <div className="device">
+      <div className="device-scroll">
+        <main className={cn("pt-safe px-screen mx-auto flex min-h-dvh w-full max-w-md flex-col gap-5 pb-8", (tabBar || bar) && "pb-28", className)}>{children}</main>
+      </div>
       {bar}
       {tabBar}
-    </>
+    </div>
   );
 }
 

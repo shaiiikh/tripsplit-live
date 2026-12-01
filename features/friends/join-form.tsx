@@ -58,7 +58,7 @@ export function JoinForm({ code, onJoined }: { code: string; onJoined: () => voi
           setNameError(null);
         }
       }}
-      className="flex flex-col gap-5"
+      className="stagger flex flex-col gap-5"
     >
       <div className="flex flex-col gap-1 px-1">
         <h2 className="text-title2 font-bold">Create your profile</h2>
@@ -70,7 +70,7 @@ export function JoinForm({ code, onJoined }: { code: string; onJoined: () => voi
 
       <div className="flex justify-center">
         <span className="inline-flex size-24 items-center justify-center rounded-full bg-accent-soft shadow-card">
-          <EmojiImage emoji={emoji} className="size-16" />
+          <EmojiImage key={emoji} emoji={emoji} className="pop-in size-16" />
         </span>
       </div>
 
@@ -99,7 +99,7 @@ export function JoinForm({ code, onJoined }: { code: string; onJoined: () => voi
               aria-label={`Emoji ${e}`}
               onClick={() => setEmoji(e)}
               className={cn(
-                "flex aspect-square min-h-tap items-center justify-center rounded-full transition-transform duration-press active:scale-90",
+                "press flex aspect-square min-h-tap items-center justify-center rounded-full",
                 emoji === e ? "bg-accent-soft outline outline-2 outline-accent" : "bg-surface2",
               )}
             >

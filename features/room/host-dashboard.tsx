@@ -9,6 +9,7 @@ import { useEffect, useState, useTransition } from "react";
 import { BellRing, House, Map as MapIcon, Settings, Sparkles, Users } from "lucide-react";
 import { AppScreen, Card, ScreenHeader } from "@/components/ui/app-screen";
 import { BottomSheet } from "@/components/ui/bottom-sheet";
+import { Appearance } from "@/components/ui/appearance";
 import { Button } from "@/components/ui/button";
 import { IconTile } from "@/components/ui/icon-tile";
 import { NumberTicker } from "@/components/ui/number-ticker";
@@ -187,7 +188,7 @@ export function HostDashboard() {
         {snapshot.ai.nudge && <NudgeCard nudge={snapshot.ai.nudge} />}
 
         {pending.length > 0 && (
-          <button type="button" onClick={() => setTab("friends")} className="flex min-h-tap items-center justify-between gap-3 rounded-card bg-warning-soft px-4 py-3 text-left text-warning-text shadow-card">
+          <button type="button" onClick={() => setTab("friends")} className="press fade-in flex min-h-tap items-center justify-between gap-3 rounded-card bg-warning-soft px-4 py-3 text-left text-warning-text shadow-card">
             <span className="text-headline">
               {pending.length} waiting for approval
             </span>
@@ -273,6 +274,7 @@ export function HostDashboard() {
         </Button>
         {engineer && <EngineerView engineer={snapshot.engineer} />}
 
+        <Appearance />
         <GroupList title="Room">
           <GroupRow>
             <button

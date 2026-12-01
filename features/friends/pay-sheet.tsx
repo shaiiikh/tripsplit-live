@@ -105,7 +105,7 @@ export function PaySheet({ code, open, suggested, onClose, onSaved }: Props) {
                   aria-checked={selected}
                   onClick={() => setMethod(m)}
                   className={cn(
-                    "flex min-h-[5.5rem] flex-col items-center justify-center gap-2 rounded-card bg-surface px-1 text-footnote font-semibold shadow-card transition-transform duration-press active:scale-95",
+                    "press flex min-h-[5.5rem] flex-col items-center justify-center gap-2 rounded-card bg-surface px-1 text-footnote font-semibold shadow-card",
                     selected ? "text-accent-text outline outline-2 outline-accent" : "text-text",
                   )}
                 >

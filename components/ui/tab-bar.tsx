@@ -35,14 +35,14 @@ export function TabBar<T extends string>({ tabs, value, onChange, label }: { tab
               tabIndex={selected ? 0 : -1}
               onClick={() => onChange(key)}
               className={cn(
-                "relative flex min-h-[3.25rem] flex-col items-center justify-center gap-1 pt-2 text-caption font-semibold transition-colors duration-fast",
+                "press relative flex min-h-[3.25rem] flex-col items-center justify-center gap-1 pt-2 text-caption font-semibold",
                 selected ? "text-accent-text" : "text-muted",
               )}
             >
               <span className="relative">
                 <Icon aria-hidden className="size-6" strokeWidth={selected ? 2.4 : 1.8} />
                 {badge ? (
-                  <span className="absolute -right-3 -top-1 inline-flex min-w-[1.125rem] items-center justify-center rounded-full bg-danger px-1 text-caption font-bold text-white">
+                  <span key={badge} className="pop-in absolute -right-3 -top-1 inline-flex min-w-[1.125rem] items-center justify-center rounded-full bg-danger px-1 text-caption font-bold text-white">
                     {badge}
                   </span>
                 ) : null}
@@ -58,7 +58,7 @@ export function TabBar<T extends string>({ tabs, value, onChange, label }: { tab
 
 export function TabPanel<T extends string>({ tab, value, children }: { tab: T; value: T; children: React.ReactNode }) {
   return (
-    <div role="tabpanel" id={`panel-${tab}`} aria-labelledby={`tab-${tab}`} hidden={tab !== value} className="flex flex-col gap-5">
+    <div role="tabpanel" id={`panel-${tab}`} aria-labelledby={`tab-${tab}`} hidden={tab !== value} className={tab === value ? "fade-in flex flex-col gap-5" : "hidden"}>
       {children}
     </div>
   );

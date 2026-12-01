@@ -34,7 +34,7 @@ export function Banner({ tone = "neutral", children }: { tone?: "neutral" | "dan
       role="status"
       aria-live="polite"
       className={cn(
-        "flex items-center gap-2 rounded-card px-4 py-3 text-subhead",
+        "fade-in flex items-center gap-2 rounded-card px-4 py-3 text-subhead",
         tone === "danger" ? "bg-danger-soft text-danger-text" : "bg-surface text-text",
       )}
     >
