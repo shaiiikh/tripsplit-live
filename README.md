@@ -6,15 +6,15 @@ A group trip budget for a room full of people. Friends join from their phones wi
 
 Built live for a vibe coding workshop at SZABIST University, Karachi, on 5 December 2026.
 
-- Live: https://tripsplit-live.vercel.app/j (phones) and https://tripsplit-live.vercel.app/host (projector, host PIN)
-- Build time: started 1:28 PM PKT on Tuesday 1 December 2026. The end time and the total are taken from the v1.0.0 tag in git and added right after tagging. Environment setup (Node, GitHub, Supabase, Vercel) happened before 1:28 PM, and short breaks are included.
+- Live: https://tripsplit-live.vercel.app/j (friends) and https://tripsplit-live.vercel.app/host (host, PIN)
+- Build time: v1.0.0 was built in one day, 8 h 26 min from the first prompt (1:28 PM PKT, Tuesday 1 December 2026) to the v1.0.0 tag (9:54 PM), from git timestamps. Environment setup (Node, GitHub, Supabase, Vercel) happened before 1:28 PM, and short breaks are included. The mobile-app redesign (PR #18) was built the same evening, after the tag.
 
 ## What it does
 
 | # | Screen | What you can do |
 |---|---|---|
 | 1 | Phone (`/j`) | Join with a first name and an emoji; see your share, what you still owe and what to save each month; mark a payment with a method label (no real money moves); see who still owes and the trip plan |
-| 2 | Projector (`/host`) | Set up the trip, show the QR code, approve names, watch totals count up, see where the money goes, ask the AI to plan the trip or nudge who still owes, open Engineer view, switch AI off, close or reset the room, seed a demo room |
+| 2 | Host (`/host`) | The same mobile app: plan a trip, share the code, QR or link, approve names, watch the trip fill up, ask the AI to plan the trip or remind everyone who owes, open Engineer view, switch AI off, close or reset the room, seed a demo room |
 
 ## Run it locally in five steps
 
