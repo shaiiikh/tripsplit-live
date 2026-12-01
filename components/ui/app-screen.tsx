@@ -9,7 +9,7 @@ export function AppScreen({ children, tabBar, bar, className }: { children: Reac
   return (
     <div className="device">
       <div className="device-scroll">
-        <main className={cn("pt-safe px-screen mx-auto flex min-h-dvh w-full max-w-md flex-col gap-5 pb-8", (tabBar || bar) && "pb-28", className)}>{children}</main>
+        <main className={cn("pt-safe px-screen mx-auto flex min-h-dvh w-full max-w-md flex-col gap-5 pb-8", (tabBar || bar) && "pb-[7.5rem]", className)}>{children}</main>
       </div>
       {bar}
       {tabBar}
