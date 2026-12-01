@@ -77,6 +77,45 @@ The owner called this "Prompt 2". It is numbered 3 here because the start-time c
 - Why: the spec did not say how other friends' data reaches phones and the projector without leaking ids, and the Playwright cut had no floor.
 - What changed:
   - .env.example: fallback model IDs documented (#2).
-  - SPEC 4.3 read path: lands in the schema slice.
+  - SPEC 4.3.1 read path, with the `room_public_state` and `room_pending_friends` database functions (#4).
   - PLAN minimal Playwright: lands in the join-and-pay slice.
-- PR: #2. The other PR numbers are added when those slices merge.
+- PR: #2 and #4. The join-and-pay PR number is added when it merges.
+
+### Prompt 4 (Verify)
+
+The owner called this "Prompt 3". It is numbered 4 here because Prompt 3 was already logged; the order must match the real message order.
+
+- What I said:
+
+  > approved #2
+  >
+  > GitHub Actions is blocked by a billing lock on my account, which I am fixing now. Until it is cleared, I allow this exception: merge when local lint, typecheck, test and build pass (real output in the PR) and the Vercel preview builds. Log the exception in DECISIONS.md and BUILD_LOG.md. Once Actions is unlocked, re-run CI on main and on every PR merged under this exception, and tell me the results. If any fail, fixing them comes before the next slice.
+  >
+  > Motion reviewer: allow Read, Grep, Glob and the read-only MCP resource tool, nothing that writes.
+  >
+  > Log this as Prompt 3.
+
+- Why: CI could not start because of an account billing lock, and the read-only reviewer could not read Motion's guide.
+- What changed: docs/DECISIONS.md, docs/BUILD_LOG.md, .claude/agents/motion-reviewer.md
+- PR: #4
+
+### Prompt 5 (Refine)
+
+- What I said:
+
+  > Dependabot: yes. Close PR #3 with a short comment explaining why, and in this PR set dependabot.yml to ignore major version updates until after 6 December. Minor and patch updates stay on. Add "upgrade Tailwind 4, TypeScript 7, ESLint 10, lucide 1.x" to ROADMAP.md as Later.
+  >
+  > Email provider: I will turn it off in production myself.
+  >
+  > Open PR #4 when the security review findings are fixed. Log this as Prompt 5.
+
+- Why: Dependabot's first grouped PR bundled breaking major upgrades days before the workshop.
+- What changed: .github/dependabot.yml, docs/ROADMAP.md (PR #3 closed with a comment)
+- PR: #4
+
+### Prompt 6 (Refine)
+
+- What I said: "Add to the CI exception in DECISIONS.md: GitHub Support ticket #5083746 opened at 2:57 PM PKT to remove the billing lock."
+- Why: the exception should record how the lock is being removed.
+- What changed: docs/DECISIONS.md
+- PR: #4

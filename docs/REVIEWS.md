@@ -39,3 +39,20 @@ Every pull request gets two review layers before the owner approves it:
 | 3 | Missing Supabase env vars crashed every request with a cryptic error | Fixed: `lib/supabase/env.ts` validates both values with zod and fails with a clear message. |
 | 4 | Restricting the motion reviewer to Read, Grep and Glob stops it reading Motion's guide over MCP | Owner's call: the brief asks for exactly those three tools. Adding the read-only MCP resource tool is offered in the PR. |
 | 5 | The proxy comment claimed it always creates an anonymous session | Fixed: the comment now says it refreshes an existing session. |
+
+## PR #4: database schema and RLS
+
+- Verification: 22 of 22 database tests pass on local Supabase (`npm run test:db`); lint, typecheck, unit tests and build pass. The output is in the PR description.
+- Regression proof: with the room lock or the payment advisory lock removed, the race tests fail (payments 3 of 3 runs, joins 2 of 3); with the locks restored, all 22 pass.
+- Fresh review, round 1: no current hole (a catalog check showed browsers have no grants beyond reading their own rows). There were 8 findings, all fixed.
+
+| # | Finding | Outcome |
+|---|---|---|
+| 1 | Default privileges would give browsers full access to future tables and functions | Fixed: default privileges revoked for `anon`, `authenticated` and `PUBLIC`; verified in `pg_default_acl`. |
+| 2 | The race-condition guarantees had no tests | Fixed: 4 simultaneous joins for the last place, and 5 simultaneous taps with different keys. |
+| 3 | Gaps: payment RLS, phone B's side, every function as anon, `friend_hidden`, hidden names left out, real second payments, email sign-up off | Fixed: 9 new tests. |
+| 4 | A reused key with a different amount was silently accepted | Fixed: raises `idempotency_mismatch`. |
+| 5 | Every blocked event bumped the room and pinged the projector, even in a flood | Fixed: rate-limit events skip the bump. |
+| 6 | The payment trigger took no locks; approving after close was possible | Fixed: share locks on the room and the friend; approving needs an open room, while hiding is always allowed. |
+| 7 | The public ping channel could be subscribed to, or spoofed, by someone who knows the topic | Accepted with mitigation: the topic is random and host-only, the ping carries no data, and the host debounces refetches (SPEC 4.3.1). |
+| 8 | No database backstop for personal data; unbounded AI log text; `rate_hits` never pruned | Fixed: digit-run and "@" checks, size caps on AI logs. Pruning of `rate_hits` goes in the cleanup script (slice 11). |

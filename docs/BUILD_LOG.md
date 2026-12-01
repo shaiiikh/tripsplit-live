@@ -25,3 +25,25 @@ Build started: 1:28 PM PKT, Tuesday 1 December 2026.
   - After a local build, ESLint started linting Next's own `.next` output: 500 KB of errors from generated code.
   - Fixed both: an import, and an ignore list in the ESLint config.
 - What broke: adding Vitest failed on a peer-dependency clash. The starter pinned Node 20 types, and Vitest wants 22 or newer. Fixed by moving the types to Node 26, the same version as `.nvmrc` and Vercel's default.
+- What broke: GitHub did not start any CI job ("account is locked due to a billing issue"). The owner allowed a temporary exception: merge on green local checks plus a green Vercel preview, then re-run CI on everything merged that way once Actions is unlocked. PR #2 merged under that exception.
+
+## Slice 3: database schema and RLS (PR #4)
+
+- Asked for: the tables, RLS and database rules in their own PR, and (Prompt 3) an exact description of how other friends' data reaches phones and the projector without leaking ids.
+- Built:
+  - One migration: 9 tables, all with RLS. Browsers have no write grants; the two policies read own rows only.
+  - Triggers for the 60-friend cap and closed rooms, and an exactly-once `record_payment` function.
+  - Two id-free read functions, and a version bump plus Realtime ping on every change.
+  - 13 database tests on local Supabase in Docker.
+- What broke:
+  - The live-update test failed on a cold local stack. The ping was written, but Realtime only starts reading broadcasts when the first listener joins, and the first change slipped through that gap. The test passes once Realtime is warm.
+  - Fix: the test makes a second change, and the host page will fetch a snapshot as soon as it subscribes, so a missed first ping never leaves the projector stale.
+- Verified locally: anonymous sign-in works with the email provider off and sign-ups on, which answers the owner's question before production is changed.
+- What broke: the fresh security review found no hole today, but found 8 weaknesses.
+  - Future tables would have inherited browser grants.
+  - The race-condition claims had no tests.
+  - A reused payment key with a different amount was silently accepted.
+  - Rate-limit floods would have pinged the projector on every request.
+  - All are fixed. Removing either lock now makes its race test fail, which proves the tests can catch the bug.
+- What broke: patching the migration with a JavaScript `replace()` turned Postgres's `$$` into `$`, because `$$` is special in replacement strings. The migration stopped applying until it was fixed. Lesson: never pass code through `replace()` with a string replacement.
+- Fixed: GitHub Actions ran again at 3:02 PM. CI and the full-history secret scan were re-run on `main` and on PR #2 (merged under the exception), and all passed. PR #4 is the first PR with green CI on GitHub itself.

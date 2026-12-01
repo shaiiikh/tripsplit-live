@@ -1,11 +1,15 @@
 # Weekly dependency updates, grouped into one pull request per ecosystem so they are
-# quick to review.
+# quick to review. Major versions are paused until after the 5 December 2026 workshop
+# (remove the ignore blocks after 6 December; see docs/ROADMAP.md).
 version: 2
 updates:
   - package-ecosystem: npm
     directory: /
     schedule:
       interval: weekly
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
     groups:
       npm:
         patterns: ["*"]
@@ -13,6 +17,9 @@ updates:
     directory: /
     schedule:
       interval: weekly
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
     groups:
       actions:
         patterns: ["*"]
