@@ -12,6 +12,7 @@ import { BottomSheet } from "@/components/ui/bottom-sheet";
 import { Appearance } from "@/components/ui/appearance";
 import { Button } from "@/components/ui/button";
 import { IconTile } from "@/components/ui/icon-tile";
+import { Switch } from "@/components/ui/switch";
 import { NumberTicker } from "@/components/ui/number-ticker";
 import { Banner, EmptyState, ErrorState, GroupList, GroupRow, Skeleton } from "@/components/ui/states";
 import { TabBar, TabPanel, type TabItem } from "@/components/ui/tab-bar";
@@ -19,7 +20,6 @@ import { EngineerView } from "@/features/engineer-view/engineer-view";
 import { PlanCards } from "@/features/ai-plan/plan-cards";
 import { NudgeCard } from "@/features/nudge/nudge-card";
 import { formatPkr } from "@/lib/money/format";
-import { cn } from "@/lib/utils";
 import { categoryAmounts } from "./categories";
 import { closeRoom, resetRoom, seedDemoRoom, setAiEnabled, type ActionResult } from "./host-actions";
 import { FriendsGrid } from "./friends-grid";
@@ -52,6 +52,12 @@ export function HostDashboard() {
   const [actionError, setActionError] = useState<string | null>(null);
   const [busy, startTransition] = useTransition();
   const [aiBusy, setAiBusy] = useState<"plan" | "nudge" | null>(null);
+  // The AI switch flips at once and shows a spinner until the saved value comes back.
+  const [aiTarget, setAiTarget] = useState<boolean | null>(null);
+  const savedAi = load.status === "ready" ? load.snapshot?.engineer.aiEnabled : undefined;
+  useEffect(() => {
+    if (aiTarget !== null && savedAi === aiTarget) setAiTarget(null);
+  }, [aiTarget, savedAi]);
   // Re-render when the AI cooldown ends, even if nothing else changes on screen.
   const [, setTick] = useState(0);
   const cooldownUntil = load.status === "ready" ? load.snapshot?.engineer.cooldownUntil : null;
@@ -122,6 +128,21 @@ export function HostDashboard() {
     }
   }
 
+  const aiOn = aiTarget ?? snapshot.engineer.aiEnabled;
+  function toggleAi(next: boolean) {
+    setAiTarget(next);
+    void setAiEnabled(roomId, next).then((result) => {
+      if (!result.ok) {
+        setActionError(result.error);
+        setAiTarget(null);
+      }
+      void refresh();
+    }, () => {
+      setActionError("No connection. Try again.");
+      setAiTarget(null);
+    });
+  }
+
   function run(action: () => Promise<ActionResult>) {
     startTransition(async () => {
       const result = await action();
@@ -150,7 +171,7 @@ export function HostDashboard() {
         <Card label="Trip total" className="flex flex-col gap-4">
           <div className="flex flex-col gap-1">
             <p className="text-subhead font-semibold text-muted">Collected so far</p>
-            <p className="money text-[3rem] font-bold leading-none tracking-tight text-success-text">
+            <p className="money text-[2.5rem] font-bold leading-none tracking-tight text-success-text">
               Rs <NumberTicker value={money.collectedPkr} />
             </p>
             <p className="money text-subhead text-muted">of Rs {formatPkr(money.totalPkr)} · {percent}% paid</p>
@@ -243,30 +264,16 @@ export function HostDashboard() {
 
       <TabPanel tab="admin" value={tab}>
         <Card label="AI" className="flex items-center justify-between gap-3 py-4">
-          <div className="flex items-center gap-3">
+          <div className="flex min-w-0 items-center gap-3">
             <IconTile tone="accent">
               <Sparkles />
             </IconTile>
-            <div>
-              <p className="text-headline">AI {snapshot.engineer.aiEnabled ? "on" : "resting"}</p>
-              <p className="text-footnote text-muted">{snapshot.engineer.aiEnabled ? "Guard and AI features can run." : "No model is called. Names wait for you."}</p>
+            <div className="min-w-0">
+              <p className="text-headline">{aiTarget !== null ? (aiOn ? "Turning AI on…" : "Turning AI off…") : aiOn ? "AI on" : "AI resting"}</p>
+              <p className="text-footnote text-muted">{aiOn ? "Guard and AI features can run." : "No model is called. Names wait for you."}</p>
             </div>
           </div>
-          <button
-            type="button"
-            role="switch"
-            aria-checked={snapshot.engineer.aiEnabled}
-            aria-label="AI kill switch"
-            disabled={busy}
-            onClick={() => run(() => setAiEnabled(roomId, !snapshot.engineer.aiEnabled))}
-            className={cn("relative h-8 w-14 shrink-0 rounded-full transition-colors duration-fast", snapshot.engineer.aiEnabled ? "bg-success" : "bg-fill")}
-          >
-            <span
-              aria-hidden
-              className={cn("absolute top-1 size-6 rounded-full bg-white transition-transform duration-fast ease-out", snapshot.engineer.aiEnabled ? "translate-x-7" : "translate-x-1")}
-              style={{ left: 0 }}
-            />
-          </button>
+          <Switch checked={aiOn} pending={aiTarget !== null} label="AI kill switch" onChange={toggleAi} />
         </Card>
 
         <Button variant={engineer ? "primary" : "secondary"} capsule className="sm:w-full" aria-pressed={engineer} onClick={() => setEngineer((e) => !e)}>

@@ -74,7 +74,7 @@ export function PaySheet({ code, open, suggested, onClose, onSaved }: Props) {
             How much did you pay?
           </label>
           <div className="flex items-baseline justify-center gap-2">
-            <span className="money text-title2 font-semibold text-muted">Rs</span>
+            <span className="money text-title3 font-semibold text-muted">Rs</span>
             <input
               id="pay-amount"
               inputMode="numeric"
@@ -85,7 +85,7 @@ export function PaySheet({ code, open, suggested, onClose, onSaved }: Props) {
               placeholder="5,000"
               aria-invalid={Boolean(error)}
               aria-describedby="pay-amount-note"
-              className="money w-full min-w-0 max-w-[12ch] bg-transparent text-center text-[2.75rem] font-bold leading-tight text-text placeholder:text-faint focus:outline-none"
+              className="money w-full min-w-0 max-w-[12ch] bg-transparent text-center text-[2.25rem] font-bold leading-tight text-text placeholder:text-faint focus:outline-none"
             />
           </div>
           <p id="pay-amount-note" role={error ? "alert" : undefined} className={cn("text-footnote", error ? "font-semibold text-danger-text" : "text-muted")}>

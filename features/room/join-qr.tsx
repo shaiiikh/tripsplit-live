@@ -44,8 +44,8 @@ export function JoinQr({ code, destination }: { code: string; destination: strin
   return (
     <section aria-label="Invite friends" className="flex flex-col items-center gap-4 rounded-card bg-surface p-5 text-center shadow-card">
       <div className="flex flex-col gap-1">
-        <h2 className="text-title3 font-bold">Invite friends to {destination}</h2>
-        <p className="text-subhead text-muted">Scan to join, or enter the code at {origin.replace(/^https?:\/\//, "")}/j</p>
+        <h2 className="text-headline">Invite friends to {destination}</h2>
+        <p className="text-footnote text-muted">Scan to join, or enter the code at {origin.replace(/^https?:\/\//, "")}/j</p>
       </div>
       <div className="aspect-square w-full max-w-[15rem] rounded-button bg-white p-2">
         {qr && (
@@ -55,7 +55,7 @@ export function JoinQr({ code, destination }: { code: string; destination: strin
           </svg>
         )}
       </div>
-      <p className="money text-[3.5rem] font-bold leading-none tracking-[0.18em]" aria-label={`Room code ${code.split("").join(" ")}`}>
+      <p className="money text-[2.75rem] font-bold leading-none tracking-[0.18em]" aria-label={`Room code ${code.split("").join(" ")}`}>
         {code}
       </p>
       <div className="grid w-full grid-cols-2 gap-2">

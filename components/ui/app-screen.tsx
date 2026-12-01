@@ -22,14 +22,14 @@ export function AppScreen({ children, tabBar, bar, className }: { children: Reac
  *  screen's large title with an optional line above it. */
 export function ScreenHeader({ title, subtitle, right }: { title: string; subtitle?: string; right?: ReactNode }) {
   return (
-    <header className="flex flex-col gap-4 pt-2">
+    <header className="flex flex-col gap-3 pt-1">
       <div className="flex min-h-tap items-center justify-between gap-3">
         <Brand size="sm" />
         {right}
       </div>
       <div className="min-w-0">
-        {subtitle && <p className="text-subhead text-muted">{subtitle}</p>}
-        <h1 className="line-clamp-2 break-words text-large-title">{title}</h1>
+        {subtitle && <p className="text-footnote text-muted">{subtitle}</p>}
+        <h1 className="line-clamp-2 break-words text-title1 font-bold tracking-tight">{title}</h1>
       </div>
     </header>
   );

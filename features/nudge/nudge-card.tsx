@@ -10,8 +10,8 @@ export function NudgeCard({ nudge }: { nudge: NudgeOutput }) {
         <BellRing aria-hidden className="size-4" />
         Friendly reminder
       </p>
-      <p lang="ur-Latn" className="text-title3 font-semibold">{nudge.roman_urdu}</p>
-      <p className="text-body text-muted">{nudge.english}</p>
+      <p lang="ur-Latn" className="text-headline">{nudge.roman_urdu}</p>
+      <p className="text-subhead text-muted">{nudge.english}</p>
       <p className="text-caption text-muted">Written by AI for this screen. Never sent to anyone.</p>
     </section>
   );
