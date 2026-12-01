@@ -1,6 +1,17 @@
 # TripSplit Live: build plan
 
-Status: draft for approval. Spec: [SPEC.md](SPEC.md). Goal: every **Must** slice merged and live on https://tripsplit-live.vercel.app by **8:00 PM PKT, 1 December 2026**.
+Status: approved; revised at the 5:00 PM status (Prompt 13). Spec: [SPEC.md](SPEC.md). Goal: every **Must** slice merged and live on https://tripsplit-live.vercel.app by **9:30 PM PKT, 1 December 2026**, hard stop **10:30 PM**, with v1.0.0 tagged tonight.
+
+**Priority after 5:00 PM** (anything unfinished at 10:30 PM is dropped):
+
+1. Design system v2 (#9), host room (#10), join and pay.
+2. AI client, guard and moderation.
+3. Engineer view and kill switch.
+4. Seed, cleanup and DEMO.md.
+5. Plan our trip and Nudge, with evals. If not ready by 10:00 PM, they ship off and hidden.
+6. README and release docs.
+
+Cuts 1 to 4 below are applied, and fresh reviews run only on guard, prompts, RLS and money PRs (DECISIONS, Schedule).
 
 ## How every slice ships
 

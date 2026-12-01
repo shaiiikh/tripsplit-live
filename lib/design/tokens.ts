@@ -29,6 +29,11 @@ export type Palette = {
   danger: string; // system red
   dangerText: string;
   dangerSoft: string;
+  // Soft avatar backgrounds, picked from a name (decoration behind an emoji, never text).
+  avatar0: string;
+  avatar1: string;
+  avatar2: string;
+  avatar3: string;
 };
 
 // Blends a colour over a background at an alpha, giving the exact hex the eye sees, so
@@ -73,6 +78,10 @@ export const palette: { light: Palette; dark: Palette } = {
     danger: "#FF3B30",
     dangerText: "#C1000F",
     dangerSoft: mix("#FF3B30", "#FFFFFF", 0.12),
+    avatar0: mix("#34C759", "#FFFFFF", 0.2),
+    avatar1: mix("#FF9500", "#FFFFFF", 0.2),
+    avatar2: mix("#0A84FF", "#FFFFFF", 0.18),
+    avatar3: mix("#FFCC00", "#FFFFFF", 0.28),
   },
   dark: {
     bg: "#000000",
@@ -98,6 +107,10 @@ export const palette: { light: Palette; dark: Palette } = {
     danger: "#FF453A",
     dangerText: "#FF8A84",
     dangerSoft: mix("#FF453A", "#1C1C1E", 0.15),
+    avatar0: mix("#30D158", "#1C1C1E", 0.25),
+    avatar1: mix("#FF9F0A", "#1C1C1E", 0.25),
+    avatar2: mix("#0A84FF", "#1C1C1E", 0.28),
+    avatar3: mix("#FFD60A", "#1C1C1E", 0.22),
   },
 };
 

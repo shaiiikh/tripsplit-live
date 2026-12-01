@@ -194,3 +194,33 @@ The owner reviewed v1 on production and found it read as a generic dark dashboar
 | accent on bg | non-text 3:1 | #0B7A53 / #F2F2F7 | 4.80 | #19B37B / #000000 | 7.78 |
 | focus on surface | non-text 3:1 | #0B7A53 / #FFFFFF | 5.35 | #19B37B / #1C1C1E | 6.30 |
 | focus on bg | non-text 3:1 | #0B7A53 / #F2F2F7 | 4.80 | #19B37B / #000000 | 7.78 |
+
+## Host room
+
+- **Host sessions are random 32-byte tokens in an httpOnly, SameSite=strict cookie, and only their SHA-256 hash is stored.** A leaked database row cannot log anyone in, and scripts in the page cannot read the cookie.
+- **The PIN is compared in constant time (hashes compared with `timingSafeEqual`), and failures are counted in Postgres (20 a minute, app-wide).** No timing hints, and the limit holds across serverless instances.
+- **Host mutations are Next.js server actions that check the host session first, validate with zod and log one JSON line with a request id.** Server actions come with Next's built-in origin check, and one helper (`hostAction`) gives every action the same checks, logging and friendly errors.
+- **The QR code is drawn as SVG path data from the `qrcode` module matrix, not injected as an SVG string.** The project rule bans `dangerouslySetInnerHTML`, and this keeps it true even for trusted markup.
+- **The host dashboard is client-rendered from `/api/host/snapshot`.** The projector needs live data anyway, and one code path for the first load and every update avoids two ways to render the same screen.
+- **Local development uses `.env.development.local` (git-ignored) pointing at local Supabase in Docker.** Next.js loads it only in development, so the dev server never writes to the production database.
+
+## Projector design (Prompt 12)
+
+- **The projector is always dark (`.theme-dark`) and fits one 1920x1080 screen.** Up to 24 friends get large avatar cards; above that the cards turn compact, so all 60 fit without scrolling.
+- **The QR code keeps the standard 4-module white quiet zone and stays in the top-right corner while the room is open.** Phones at the back of a lab need the quiet zone to scan reliably.
+- **The donut and the category rows use three shades of the one tint, plus an icon and a text legend (bus, bed, fork).** Separate category colours would break the single-tint rule, and the legend means the chart never depends on colour alone.
+- **Avatars use one of four soft system-colour backgrounds, picked from a hash of the first name.** The same person gets the same colour on every screen. The colours sit behind an emoji, never behind text, so they are decoration, not meaning.
+- **Fun facts are positive only (fastest to join, first to pay, most generous).** Showing who owes the most would shame students in front of their class.
+- **Names that the AI did not mark clean are masked on the projector until the host taps "Show".** The moderation tray is on the projected screen too.
+- **The session check calls `connection()` first.** It compares against the current time, and Next.js 16 with Cache Components requires request-time values to be marked as dynamic.
+
+## Schedule (5:00 PM status, Prompt 13)
+
+- **Go-live moved to 9:30 PM PKT, with a hard stop at 10:30 PM and v1.0.0 tagged tonight.** At 5:00 PM, about 4h15m of Must work remained against 3h until the original 8 PM.
+- **Cuts approved by the owner (PLAN cut order 1 to 4):**
+  1. Playwright is reduced to the minimal set (iPhone SE and a 1366 px laptop), and only if the owner's global hook allows it in this repo.
+  2. No Lighthouse run.
+  3. No load test against production (local only).
+  4. Engineer view without the cost column and trace grouping.
+- **Fresh-review subagents run only on PRs that touch the guard, prompts, RLS or money (cut A).** Scripts and docs PRs get verification only. Review effort goes where a mistake would hurt students or leak data.
+- **AI safety rule: an AI feature merges only with attack evals at 100% and its fresh review done.** If Plan or Nudge is not ready by 10:00 PM, it ships switched off and hidden from the host screen, the README says so, and it goes to ROADMAP.md.
