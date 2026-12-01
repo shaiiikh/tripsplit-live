@@ -140,3 +140,19 @@ Build started: 1:28 PM PKT, Tuesday 1 December 2026.
   - All are fixed: rows that wrap, `minmax`, one-line amounts, three tested category colours (green, blue, orange), a large "Scan to join" panel while nobody has joined, "—" with "Waits for friends", and the button hidden at 0.
 - What broke: once PR #11 merged and its branch was deleted, GitHub closed the stacked PR #12. It was restored by pushing the base branch back at the same commit, reopening #12 and retargeting it to `main`. Lesson: retarget stacked PRs to `main` before merging the PR underneath.
 - Also: the guard review spotted a missing backslash in the join action (`/^d{4}$/` instead of `/^\d{4}$/`), so HTML names were never logged. Fixed here.
+
+## Slice 8: AI client, guard and moderation (PR #13)
+
+- Asked for: one AI client for every model call, and the guard wired into joining: local rules first, then the guard model, with names waiting for the host whenever AI is off or failing.
+- Built:
+  - `lib/ai/client.ts`: provider routing, timeouts, one network retry, a fresh Idempotency-Key per attempt, zod validation, and logging of every call to `ai_calls`.
+  - `lib/guard/local-rules.ts` and the versioned guard prompt (`prompts/guard.v1.ts`).
+  - Per-phone and per-room guard limits.
+  - `npm run eval`, plus a manual-only `evals.yml`.
+- Results: attacks 15/15 and golden 4/4. The AI guard alone also labels every attack name as unsafe, and the eval now fails if it does not.
+- What broke: the fresh review found 9 problems.
+  - Two Paranine failures would have switched it off for the rest of the workshop, because the counter never reset.
+  - Hidden Unicode (tag characters, full-width digits, stacked marks) could slip past the 20-character limit and the local rules.
+  - A profane name could reach the projector inside an "injection" label.
+  - The evals could pass without ever testing the model, and could write to production.
+  - All are fixed (REVIEWS.md, PR #13). The one race left (two simultaneous failures counting as one) is documented.

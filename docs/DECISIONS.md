@@ -252,3 +252,13 @@ The owner reviewed v1 on production and found it read as a generic dark dashboar
 
 - **Cost categories get three clearly different colours: green transport, blue hotel, orange food (Prompt 16).** They are the same on the projector donut and the phone Trip tab, always beside an icon and a text label. Light and dark values are tested at 3:1 or more against cards. This is a deliberate exception to "one tint", because three greens could not be told apart from the back of the lab.
 - **The projector shows a large "Scan to join" panel while nobody has joined. Once friends join, the fun facts and the friends grid take that space, and the QR moves to a compact corner panel.** The screen is balanced in both states, and the join code is always visible while the room is open.
+
+## AI guard (slice 8)
+
+- **Names are normalised with NFKC, invisible format characters (Unicode Cf, including tag characters) are removed, and stacks of combining marks are cut to two. A name may have at most 40 code points as well as 20 visible characters.** Full-width digits and hidden text then go through the same rules as everything else.
+- **Local rules check personal data, then profanity, then injection.** An injection attempt is shown on the projector only when no profanity or personal data is inside it. Names the AI flags (they got past the local rules) are always redacted as "[label, N characters]".
+- **Paranine cools down for 60 seconds after two failures in a row (or for its Retry-After after a 429), then one call goes through again as a probe.** Without the cooldown, two failures would have switched Paranine off for good.
+- **The guard never moves to Gemini while Paranine is cooling down: those names wait for the host.** This keeps the owner's rule (a rate-limited guard means manual approval) and the 5-second guard budget. The Gemini guard model stays configured for a later version.
+- **The failure counter is read, then written, so two failures at the same moment can count as one (known race).** The worst case is one extra failed call before the cooldown, which is not worth an extra migration for a single workshop.
+- **`npm run eval` fails unless all attacks and golden cases pass, the AI guard alone labels every attack name unsafe, and every model call answered.** It refuses to run against a non-local database. The manual CI workflow gives the API keys only to the eval step.
+- **A missing AI setting means "no AI": names wait for the host instead of every join failing.**

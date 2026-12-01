@@ -165,3 +165,22 @@ Nothing needed fixing. The editor warning comes from the VS Code extension faili
 | 8 | A full room and personal-data names were checked only after signing in | Fixed: the 60-friend count and the digits/@ rule run before any sign-in (the rule also runs on the phone). |
 | 9 | Errors in the phone state were ignored; "You" could be marked on the wrong row | Fixed: every query throws on error, and the "You" flag is dropped if the friend list changed between reads. |
 | 10 | Storage exceptions in in-app browsers, a key replaced on edit, tab ARIA, long names only in `title` | Fixed: storage calls in try/catch; the key is kept until the server answers (a mismatch is reported, never double counted); all tab panels render with `hidden` and arrow keys move between tabs; names wrap onto 2 lines. |
+
+## PR #13: AI client, guard and moderation
+
+- Verification:
+  - `npm run eval`: attacks 15/15, golden 4/4, the model answered every call (output in the PR).
+  - Lint, typecheck, unit tests and build pass.
+- Fresh review, round 1: 9 findings. Eight are fixed; one (#5) is accepted and documented.
+
+| # | Finding | Outcome |
+|---|---|---|
+| 1 | Two failures switched Paranine off forever (no cooldown, no reset) | Fixed: a 60-second cooldown after two failures, then one probe call. |
+| 2 | Unicode tag characters, combining stacks, full-width digits and dotted phones got past validation and the local rules | Fixed: NFKC, Cf removed, mark stacks cut, a 40-code-point cap, dotted phone pattern; tests added. |
+| 3 | Profanity reached the projector inside an injection label | Fixed: profanity and personal data are checked first; AI-flagged names are always redacted. |
+| 4 | During a 429 cooldown, guard calls went to Gemini | Fixed: the guard returns "rate limited" (manual approval) during any cooldown. |
+| 5 | Read-then-write race on the failure counter | Accepted and documented in DECISIONS: worst case one extra failed call. |
+| 6 | Evals could pass without testing the model, and ignored failed golden cases or unavailable models | Fixed: model-only attack results, golden cases and model availability all decide the exit code. |
+| 7 | Evals could write to the production database | Fixed: they refuse to run unless the database is localhost. |
+| 8 | CI eval secrets were visible to install scripts | Fixed: the keys are given only to the eval step. |
+| 9 | A missing AI setting crashed joins; a malformed body was retried; a short Urdu word matched inside other names | Fixed: safeParse with a fallback to manual approval, a malformed body is treated as an invalid answer, and the Urdu word must match a whole word. |

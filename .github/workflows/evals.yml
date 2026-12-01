@@ -1,0 +1,40 @@
+# AI evals: runs `npm run eval` against the real models, only when the owner starts it by
+# hand (workflow_dispatch). It never runs on pull requests, so a fork can never reach the
+# API keys, and only the eval step gets them. No database runs here, so call logging
+# fails softly.
+name: Evals
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  eval:
+    name: Golden and attack evals
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      NEXT_PUBLIC_SUPABASE_URL: "http://127.0.0.1:54321"
+      NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: "ci-placeholder"
+      SUPABASE_SERVICE_ROLE_KEY: "ci-placeholder"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      # Keys only in this step, so install scripts in npm ci never see them.
+      - run: npm run eval
+        env:
+          AI_BASE_URL: ${{ secrets.AI_BASE_URL }}
+          AI_API_KEY: ${{ secrets.AI_API_KEY }}
+          AI_MODEL_GENERATE: ${{ secrets.AI_MODEL_GENERATE }}
+          AI_MODEL_GUARD: ${{ secrets.AI_MODEL_GUARD }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_MODEL_GENERATE: ${{ secrets.GEMINI_MODEL_GENERATE }}
+          GEMINI_MODEL_GUARD: ${{ secrets.GEMINI_MODEL_GUARD }}

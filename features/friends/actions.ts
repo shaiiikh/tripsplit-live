@@ -8,6 +8,8 @@ import { createClient } from "@/lib/supabase/server";
 import { adminClient } from "@/lib/supabase/admin";
 import { log, newRequestId } from "@/lib/log/logger";
 import { joinSchema, paySchema } from "./schemas";
+import { checkLocally } from "@/lib/guard/local-rules";
+import { guardName } from "@/lib/ai/guard";
 import { roomByCode } from "./phone-state";
 import type { Database } from "@/lib/supabase/database.types";
 
@@ -20,6 +22,21 @@ export type PhoneResult =
 const JOINS_PER_ROOM_PER_MINUTE = 60;
 const PAYMENTS_PER_DEVICE_PER_MINUTE = 10;
 const BLOCKED_EVENTS_PER_ROOM_PER_MINUTE = 40;
+// Guard limits (SPEC 5.2): 3 name attempts per phone per 10 minutes, 120 guard calls per
+// room per 3 hours. Hitting one rejects the name; it never skips the guard.
+const NAME_ATTEMPTS_PER_DEVICE = 3;
+const GUARD_CALLS_PER_ROOM = 120;
+
+const blockedMessage = {
+  injection: "That name can't be used. Please enter just your first name.",
+  profanity: "Let's keep it friendly. Please enter your first name.",
+  personal_data: "Use your first name only, no numbers or emails.",
+} as const;
+
+async function allowedInWindow(bucket: string, windowSeconds: number, limit: number) {
+  const { data, error } = await adminClient().rpc("hit_rate_limit", { p_bucket: bucket, p_window_seconds: windowSeconds, p_limit: limit });
+  return !error && data === true;
+}
 
 // Records a blocked attempt for Engineer view. A flood of junk requests is capped per room,
 // so it cannot turn into a flood of projector updates.
@@ -75,6 +92,14 @@ export async function joinRoom(_prev: PhoneResult | null, form: FormData): Promi
       return { ok: false, error: "Lots of people are joining right now. Try again in a moment." };
     }
 
+    // Free local rules first, before any session or AI call.
+    const local = checkLocally(firstName);
+    if (local) {
+      await recordBlocked(room.id, requestId, local.label, local.shownAs);
+      log("info", "phone.join", { requestId, ok: false, reason: local.label, source: "local" });
+      return { ok: false, error: blockedMessage[local.label], field: "firstName" };
+    }
+
     // Check the 60-friend limit before creating a session, so a full room costs no sign-in.
     const { count } = await adminClient()
       .from("friends")
@@ -107,13 +132,28 @@ export async function joinRoom(_prev: PhoneResult | null, form: FormData): Promi
       return { ok: false, error: `This phone already joined as ${existing.data.first_name}.` };
     }
 
-    // The AI guard arrives in the next slice; until then every name waits for the host.
+    if (
+      !(await allowedInWindow(`name:${userId}`, 600, NAME_ATTEMPTS_PER_DEVICE)) ||
+      !(await allowedInWindow(`guard:${room.id}`, 3 * 60 * 60, GUARD_CALLS_PER_ROOM))
+    ) {
+      await recordBlocked(room.id, requestId, "rate_limit");
+      return { ok: false, error: "Too many tries for now. Wait a few minutes, or ask the host." };
+    }
+
+    // The AI guard labels the name. If AI is off or unavailable, the name is "unchecked" and waits for the host.
+    const verdict = await guardName(firstName, { roomId: room.id, requestId, aiEnabled: room.ai_enabled });
+    if (verdict.label !== "clean" && verdict.label !== "unchecked") {
+      await recordBlocked(room.id, requestId, verdict.label, verdict.shownAs);
+      log("info", "phone.join", { requestId, ok: false, reason: verdict.label, source: verdict.source });
+      return { ok: false, error: blockedMessage[verdict.label], field: "firstName" };
+    }
+
     const { error } = await adminClient().from("friends").insert({
       room_id: room.id,
       user_id: userId,
       first_name: firstName,
       emoji,
-      guard_label: "unchecked",
+      guard_label: verdict.label,
     });
     if (error?.message.includes("room_full")) {
       await recordBlocked(room.id, requestId, "room_full");

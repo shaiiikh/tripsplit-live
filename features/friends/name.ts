@@ -7,12 +7,16 @@ export const EMOJIS = [
   "🍉", "🍕", "🌙", "⭐", "🔥", "🌈", "🎸", "📚", "🧭", "⛺", "🚲", "🛶",
 ] as const;
 
-const ZERO_WIDTH = /[\u200b-\u200f\u202a-\u202e\u2060-\u2069\ufeff]/g;
+// Invisible "format" characters (zero-width, direction marks, tag characters) are removed,
+// and stacks of combining marks are cut to two, so hidden text cannot ride inside a name.
+const INVISIBLE = /\p{Cf}/gu;
+const MARK_STACKS = /(\p{M}{2})\p{M}+/gu;
+const MAX_CODE_POINTS = 40;
 const segmenter = new Intl.Segmenter(undefined, { granularity: "grapheme" });
 
-/** Trims, collapses spaces and removes invisible characters. */
+/** NFKC (full-width and look-alike digits become plain ones), no invisible characters, single spaces. */
 export function normalizeName(raw: string) {
-  return raw.normalize("NFC").replace(ZERO_WIDTH, "").replace(/\s+/g, " ").trim();
+  return raw.normalize("NFKC").replace(INVISIBLE, "").replace(MARK_STACKS, "$1").replace(/\s+/g, " ").trim();
 }
 
 /** Length as a person sees it: one emoji or one Urdu letter counts as one. */
@@ -24,7 +28,7 @@ export function visibleLength(text: string) {
 export function nameProblem(raw: string): string | null {
   const name = normalizeName(raw);
   if (name.length === 0) return "Enter your first name.";
-  if (visibleLength(name) > 20) return "Up to 20 characters.";
+  if (visibleLength(name) > 20 || [...name].length > MAX_CODE_POINTS) return "Up to 20 characters.";
   if (/[<>{}]/.test(name)) return "Letters, spaces and emoji only.";
   if (/[0-9٠-٩۰-۹]{5,}|@/.test(name)) return "Use your first name only, no numbers or emails.";
   return null;
