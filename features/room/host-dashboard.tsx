@@ -1,36 +1,52 @@
 "use client";
-// The projector dashboard, always dark, one screen with no horizontal scrolling. The left
-// side holds the trip header (big count-ups and a progress bar), then either a large "Scan
-// to join" panel while nobody has joined, or the positive fun facts and the friends grid.
-// The right side holds the compact QR (once friends are in), the money donut, waiting
-// names and room controls. The QR and room code are always on screen while the room is open.
+// The host app: the same phone-width mobile layout as the friends' app, shown on the
+// host's laptop (and so on the projector). A bottom tab bar switches between Home (the
+// trip filling up, invite card, Remind), Friends (names waiting for approval, then
+// everyone with what they paid), Trip (where the money goes and Plan our trip) and Admin
+// (AI switch, Engineer view, edit, close, reset, seed). No logic lives here: every action
+// is the same server action or route as before.
 import { useEffect, useState, useTransition } from "react";
+import { BellRing, House, Map as MapIcon, Settings, Sparkles, Users } from "lucide-react";
+import { AppScreen, Card, ScreenHeader } from "@/components/ui/app-screen";
 import { BottomSheet } from "@/components/ui/bottom-sheet";
 import { Button } from "@/components/ui/button";
-import { Banner, ErrorState, Skeleton } from "@/components/ui/states";
+import { IconTile } from "@/components/ui/icon-tile";
+import { NumberTicker } from "@/components/ui/number-ticker";
+import { Banner, EmptyState, ErrorState, GroupList, GroupRow, Skeleton } from "@/components/ui/states";
+import { TabBar, TabPanel, type TabItem } from "@/components/ui/tab-bar";
 import { EngineerView } from "@/features/engineer-view/engineer-view";
 import { PlanCards } from "@/features/ai-plan/plan-cards";
 import { NudgeCard } from "@/features/nudge/nudge-card";
+import { formatPkr } from "@/lib/money/format";
+import { cn } from "@/lib/utils";
+import { categoryAmounts } from "./categories";
 import { closeRoom, resetRoom, seedDemoRoom, setAiEnabled, type ActionResult } from "./host-actions";
 import { FriendsGrid } from "./friends-grid";
 import { FunFacts } from "./fun-facts";
 import { JoinQr } from "./join-qr";
 import { ModerationTray } from "./moderation-tray";
-import { MoneyDonut } from "./money-donut";
-import { RoomTotals } from "./room-totals";
 import { TripSetupForm } from "./trip-setup-form";
 import { useHostSnapshot } from "./use-host-snapshot";
 
 type Confirm = "close" | "reset" | null;
+type Tab = "home" | "friends" | "trip" | "admin";
 
-function Frame({ children }: { children: React.ReactNode }) {
-  return <div className="theme-dark min-h-dvh bg-bg text-text">{children}</div>;
+function Loading() {
+  return (
+    <AppScreen>
+      <Skeleton className="mt-2 h-16 rounded-card" />
+      <Skeleton className="h-48 rounded-card" />
+      <Skeleton className="h-80 rounded-card" />
+    </AppScreen>
+  );
 }
 
 export function HostDashboard() {
   const { load, connection, refresh } = useHostSnapshot();
+  const [tab, setTab] = useState<Tab>("home");
   const [editing, setEditing] = useState(false);
   const [editKey, setEditKey] = useState(0);
+  const [engineer, setEngineer] = useState(false);
   const [confirm, setConfirm] = useState<Confirm>(null);
   const [actionError, setActionError] = useState<string | null>(null);
   const [busy, startTransition] = useTransition();
@@ -45,52 +61,36 @@ export function HostDashboard() {
     const id = setTimeout(() => setTick((t) => t + 1), wait + 250);
     return () => clearTimeout(id);
   }, [cooldownUntil]);
-  // What the big left area shows: friends (default), the AI plan, the nudge, or Engineer view.
-  const [view, setView] = useState<"friends" | "plan" | "nudge" | "engineer">("friends");
 
-  if (load.status === "loading") {
-    return (
-      <Frame>
-        <div className="grid grid-cols-[1fr_24rem] gap-6 p-8">
-          <div className="flex flex-col gap-6">
-            <Skeleton className="h-64 rounded-card" />
-            <Skeleton className="h-96 rounded-card" />
-          </div>
-          <Skeleton className="h-[40rem] rounded-card" />
-        </div>
-      </Frame>
-    );
-  }
+  if (load.status === "loading") return <Loading />;
 
   if (load.status === "error") {
     return (
-      <Frame>
-        <div className="p-8">
-          <ErrorState title="Couldn't load the room" body="Check the connection and try again." action={<Button block={false} onClick={() => void refresh()}>Try again</Button>} />
-        </div>
-      </Frame>
+      <AppScreen className="justify-center">
+        <ErrorState title="Couldn't load the room" body="Check the connection and try again." action={<Button block={false} onClick={() => void refresh()}>Try again</Button>} />
+      </AppScreen>
     );
   }
 
   const snapshot = load.snapshot;
   if (!snapshot) {
     return (
-      <Frame>
-        <div className="mx-auto flex max-w-xl flex-col gap-6 p-8">
-          <h1 className="text-large-title">Set up the trip</h1>
-          <TripSetupForm onDone={() => void refresh()} />
-        </div>
-      </Frame>
+      <AppScreen>
+        <ScreenHeader title="Plan a trip" subtitle="Step 1 of 2" />
+        <p className="px-1 text-subhead text-muted">Where are you going and what will it cost the whole group? Next, you get a code and a QR to share.</p>
+        <TripSetupForm onDone={() => void refresh()} />
+      </AppScreen>
     );
   }
 
   const { state, money, pending, roomId, facts } = snapshot;
   const closed = state.status === "closed";
   const nobody = state.friends.length === 0;
+  const percent = Math.round(money.progress * 100);
 
   const cooldownLeft = snapshot.engineer.cooldownUntil ? Math.ceil((new Date(snapshot.engineer.cooldownUntil).getTime() - Date.now()) / 1000) : 0;
   const aiBlocked = !snapshot.engineer.aiEnabled
-    ? "AI is resting. Turn it on to use these."
+    ? "AI is resting. Turn it on in Admin to use it."
     : snapshot.engineer.used >= snapshot.engineer.budget
       ? "The AI budget for this room is used up."
       : nobody
@@ -113,7 +113,6 @@ export function HostDashboard() {
       });
       const result = (await res.json().catch(() => ({ ok: false, error: "No answer from the server. Try again." }))) as { ok: boolean; error?: string };
       setActionError(result.ok ? null : (result.error ?? "Something went wrong."));
-      if (result.ok) setView(feature);
     } catch {
       setActionError("No connection. Try again.");
     } finally {
@@ -131,122 +130,182 @@ export function HostDashboard() {
     });
   }
 
-  return (
-    <Frame>
-      <main className="grid min-h-dvh grid-cols-[minmax(0,1fr)_24rem] gap-6 p-6 2xl:grid-cols-[minmax(0,1fr)_28rem]">
-        <div className="flex min-w-0 flex-col gap-4">
-          <h1 className="sr-only">{state.destination} trip</h1>
-          {connection === "reconnecting" && <Banner>Reconnecting… the screen refreshes every few seconds until the live link is back.</Banner>}
-          {actionError && <Banner tone="danger">{actionError}</Banner>}
-          {closed && <Banner tone="danger">This room is closed. Totals are final and nobody can join or pay.</Banner>}
-          <RoomTotals state={state} money={money} closed={closed} />
-          {view === "engineer" ? (
-            <EngineerView engineer={snapshot.engineer} />
-          ) : view === "plan" && snapshot.ai.plan ? (
-            <PlanCards plan={snapshot.ai.plan} />
-          ) : view === "nudge" && snapshot.ai.nudge ? (
-            <NudgeCard nudge={snapshot.ai.nudge} />
-          ) : nobody && !closed ? (
-            <JoinQr code={state.code} variant="hero" />
-          ) : (
-            <>
-              <FunFacts facts={facts} />
-              <FriendsGrid friends={state.friends} money={money.friends} />
-            </>
-          )}
-        </div>
+  const tabs: TabItem<Tab>[] = [
+    { key: "home", label: "Home", icon: House },
+    { key: "friends", label: "Friends", icon: Users, badge: pending.length || undefined },
+    { key: "trip", label: "Trip", icon: MapIcon },
+    { key: "admin", label: "Admin", icon: Settings },
+  ];
+  const subtitle = `Host · ${state.days} days · ${state.friends.length} ${state.friends.length === 1 ? "friend" : "friends"}`;
 
-        <aside className="flex min-w-0 flex-col gap-4">
-          {!closed && !nobody && <JoinQr code={state.code} />}
-          <ModerationTray roomId={roomId} pending={pending} onChange={() => void refresh()} />
-          <div className="flex items-center justify-between gap-3 rounded-card bg-surface px-4 py-3">
+  return (
+    <AppScreen tabBar={<TabBar label="Host sections" tabs={tabs} value={tab} onChange={setTab} />}>
+      <ScreenHeader title={state.destination} subtitle={subtitle} right={<span className="rounded-full bg-accent-soft px-3 py-1 text-footnote font-semibold text-accent-text">Host</span>} />
+      {connection === "reconnecting" && <Banner>Reconnecting… the screen refreshes every few seconds until the live link is back.</Banner>}
+      {actionError && <Banner tone="danger">{actionError}</Banner>}
+      {closed && <Banner tone="danger">This room is closed. Totals are final and nobody can join or pay.</Banner>}
+
+      <TabPanel tab="home" value={tab}>
+        <Card label="Trip total" className="flex flex-col gap-4">
+          <div className="flex flex-col gap-1">
+            <p className="text-subhead font-semibold text-muted">Collected so far</p>
+            <p className="money text-[3rem] font-bold leading-none tracking-tight text-success-text">
+              Rs <NumberTicker value={money.collectedPkr} />
+            </p>
+            <p className="money text-subhead text-muted">of Rs {formatPkr(money.totalPkr)} · {percent}% paid</p>
+          </div>
+          <div role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={percent} aria-label="Share of the trip paid" className="h-2.5 overflow-hidden rounded-full bg-fill">
+            <div className="h-full origin-left rounded-full bg-accent transition-transform duration-base ease-out" style={{ transform: `scaleX(${money.progress})` }} />
+          </div>
+          <dl className="grid grid-cols-2 gap-3">
+            <div className="rounded-button bg-surface2 p-3">
+              <dt className="text-footnote text-muted">Still owed</dt>
+              <dd className="money text-headline">{nobody ? "—" : `Rs ${formatPkr(money.stillOwedPkr)}`}</dd>
+            </div>
+            <div className="rounded-button bg-surface2 p-3">
+              <dt className="text-footnote text-muted">Each person</dt>
+              <dd className="money text-headline">{nobody ? "—" : `Rs ${formatPkr(money.friends[0]?.sharePkr ?? 0)}`}</dd>
+            </div>
+          </dl>
+          {!nobody && (
+            <Button
+              variant="secondary"
+              capsule
+              className="sm:w-full"
+              disabled={Boolean(aiBlocked) || money.stillOwedPkr === 0}
+              busy={aiBusy === "nudge"}
+              busyLabel="Writing a reminder…"
+              onClick={() => void runAi("nudge")}
+            >
+              <BellRing aria-hidden className="size-5" />
+              {money.stillOwedPkr === 0 ? "Everyone has paid" : "Remind everyone who owes"}
+            </Button>
+          )}
+          {aiBlocked && !nobody && <p className="text-center text-footnote text-muted">{aiBlocked}</p>}
+        </Card>
+
+        {snapshot.ai.nudge && <NudgeCard nudge={snapshot.ai.nudge} />}
+
+        {pending.length > 0 && (
+          <button type="button" onClick={() => setTab("friends")} className="flex min-h-tap items-center justify-between gap-3 rounded-card bg-warning-soft px-4 py-3 text-left text-warning-text shadow-card">
+            <span className="text-headline">
+              {pending.length} waiting for approval
+            </span>
+            <span className="text-subhead font-semibold">Review</span>
+          </button>
+        )}
+
+        {!closed && <JoinQr code={state.code} destination={state.destination} />}
+        <FunFacts facts={facts} />
+      </TabPanel>
+
+      <TabPanel tab="friends" value={tab}>
+        <ModerationTray roomId={roomId} pending={pending} onChange={() => void refresh()} />
+        <section className="flex flex-col gap-2">
+          <h2 className="px-1 text-headline">On the trip ({state.friends.length})</h2>
+          <FriendsGrid friends={state.friends} money={money.friends} />
+        </section>
+      </TabPanel>
+
+      <TabPanel tab="trip" value={tab}>
+        <GroupList title="Where the money goes" footer={`Rs ${formatPkr(money.totalPkr)} for the whole group.`}>
+          {categoryAmounts(state).map(({ key, label, icon: Icon, bg, amount, share }) => (
+            <GroupRow key={key} className="py-3">
+              <IconTile tone={key}>
+                <Icon />
+              </IconTile>
+              <div className="min-w-0 flex-1">
+                <div className="flex items-baseline justify-between gap-2">
+                  <span className="text-headline">{label}</span>
+                  <span className="money whitespace-nowrap text-headline">Rs {formatPkr(amount)}</span>
+                </div>
+                <div className="mt-1 flex items-center gap-2">
+                  <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-fill" aria-hidden>
+                    <div className={`h-full origin-left rounded-full ${bg}`} style={{ transform: `scaleX(${share})` }} />
+                  </div>
+                  <span className="money w-10 text-right text-footnote text-muted">{Math.round(share * 100)}%</span>
+                </div>
+              </div>
+            </GroupRow>
+          ))}
+        </GroupList>
+        <section className="flex flex-col gap-2">
+          <h2 className="px-1 text-headline">Trip plan</h2>
+          <Button capsule className="sm:w-full" disabled={Boolean(aiBlocked)} busy={aiBusy === "plan"} busyLabel="Planning…" onClick={() => void runAi("plan")}>
+            <Sparkles aria-hidden className="size-5" />
+            {snapshot.ai.plan ? "Plan again" : "Plan our trip with AI"}
+          </Button>
+          {aiBlocked && <p className="text-center text-footnote text-muted">{aiBlocked}</p>}
+          {snapshot.ai.plan ? <PlanCards plan={snapshot.ai.plan} /> : <EmptyState title="🗺️ No plan yet" body="Tap the button and the AI writes a day-by-day plan inside the budget. Friends see it on their phones." />}
+        </section>
+      </TabPanel>
+
+      <TabPanel tab="admin" value={tab}>
+        <Card label="AI" className="flex items-center justify-between gap-3 py-4">
+          <div className="flex items-center gap-3">
+            <IconTile tone="accent">
+              <Sparkles />
+            </IconTile>
             <div>
               <p className="text-headline">AI {snapshot.engineer.aiEnabled ? "on" : "resting"}</p>
               <p className="text-footnote text-muted">{snapshot.engineer.aiEnabled ? "Guard and AI features can run." : "No model is called. Names wait for you."}</p>
             </div>
+          </div>
+          <button
+            type="button"
+            role="switch"
+            aria-checked={snapshot.engineer.aiEnabled}
+            aria-label="AI kill switch"
+            disabled={busy}
+            onClick={() => run(() => setAiEnabled(roomId, !snapshot.engineer.aiEnabled))}
+            className={cn("relative h-8 w-14 shrink-0 rounded-full transition-colors duration-fast", snapshot.engineer.aiEnabled ? "bg-accent" : "bg-fill")}
+          >
+            <span
+              aria-hidden
+              className={cn("absolute top-1 size-6 rounded-full bg-white transition-transform duration-fast ease-out", snapshot.engineer.aiEnabled ? "translate-x-7" : "translate-x-1")}
+              style={{ left: 0 }}
+            />
+          </button>
+        </Card>
+
+        <Button variant={engineer ? "primary" : "secondary"} capsule className="sm:w-full" aria-pressed={engineer} onClick={() => setEngineer((e) => !e)}>
+          {engineer ? "Hide Engineer view" : "Open Engineer view"}
+        </Button>
+        {engineer && <EngineerView engineer={snapshot.engineer} />}
+
+        <GroupList title="Room">
+          <GroupRow>
             <button
               type="button"
-              role="switch"
-              aria-checked={snapshot.engineer.aiEnabled}
-              aria-label="AI kill switch"
-              disabled={busy}
-              onClick={() => run(() => setAiEnabled(roomId, !snapshot.engineer.aiEnabled))}
-              className={`relative h-8 w-14 shrink-0 rounded-full transition-colors duration-fast ${snapshot.engineer.aiEnabled ? "bg-accent" : "bg-fill"}`}
-            >
-              <span
-                aria-hidden
-                className={`absolute top-1 size-6 rounded-full bg-white transition-transform duration-fast ease-out ${snapshot.engineer.aiEnabled ? "translate-x-7" : "translate-x-1"}`}
-                style={{ left: 0 }}
-              />
-            </button>
-          </div>
-          <div className="flex flex-col gap-2 rounded-card bg-surface p-4">
-            <p className="text-headline">AI features</p>
-            {aiBlocked && <p className="text-footnote text-muted">{aiBlocked}</p>}
-            <div className="flex flex-wrap gap-2">
-              <Button
-                block={false}
-                variant="secondary"
-                disabled={Boolean(aiBlocked)}
-                busy={aiBusy === "plan"}
-                busyLabel="Planning…"
-                onClick={() => void runAi("plan")}
-              >
-                Plan our trip
-              </Button>
-              <Button
-                block={false}
-                variant="secondary"
-                disabled={Boolean(aiBlocked) || money.stillOwedPkr === 0}
-                busy={aiBusy === "nudge"}
-                busyLabel="Writing…"
-                onClick={() => void runAi("nudge")}
-              >
-                {money.stillOwedPkr === 0 && !nobody ? "Everyone has paid" : "Nudge who still owes"}
-              </Button>
-            </div>
-          </div>
-          <div role="group" aria-label="Show on screen" className="grid grid-cols-2 gap-2">
-            {(
-              [
-                ["friends", "Friends", true],
-                ["plan", "Trip plan", Boolean(snapshot.ai.plan)],
-                ["nudge", "Nudge", Boolean(snapshot.ai.nudge)],
-                ["engineer", "Engineer view", true],
-              ] as const
-            ).map(([key, label, available]) => (
-              <Button key={key} block={false} variant={view === key ? "primary" : "secondary"} aria-pressed={view === key} disabled={!available} onClick={() => setView(key)}>
-                {label}
-              </Button>
-            ))}
-          </div>
-          <div className="flex flex-wrap gap-2">
-            <Button
-              block={false}
-              variant="secondary"
               disabled={closed}
               onClick={() => {
                 setEditKey((k) => k + 1);
                 setEditing(true);
               }}
+              className="min-h-tap flex-1 text-left text-body text-accent-text disabled:text-faint"
             >
               Edit trip
-            </Button>
-            <Button block={false} variant="secondary" disabled={closed} onClick={() => setConfirm("close")}>
+            </button>
+          </GroupRow>
+          {nobody && pending.length === 0 && !closed && (
+            <GroupRow>
+              <button type="button" disabled={busy} onClick={() => run(() => seedDemoRoom(roomId))} className="min-h-tap flex-1 text-left text-body text-accent-text">
+                {busy ? "Seeding…" : "Seed demo room (18 friends)"}
+              </button>
+            </GroupRow>
+          )}
+          <GroupRow>
+            <button type="button" disabled={closed} onClick={() => setConfirm("close")} className="min-h-tap flex-1 text-left text-body text-danger-text disabled:text-faint">
               Close room
-            </Button>
-            <Button block={false} variant="destructive" onClick={() => setConfirm("reset")}>
+            </button>
+          </GroupRow>
+          <GroupRow>
+            <button type="button" onClick={() => setConfirm("reset")} className="min-h-tap flex-1 text-left text-body text-danger-text">
               Reset room
-            </Button>
-            {nobody && pending.length === 0 && !closed && (
-              <Button block={false} variant="secondary" busy={busy} busyLabel="Seeding…" onClick={() => run(() => seedDemoRoom(roomId))}>
-                Seed demo room
-              </Button>
-            )}
-          </div>
-          <MoneyDonut state={state} />
-        </aside>
-      </main>
+            </button>
+          </GroupRow>
+        </GroupList>
+      </TabPanel>
 
       <BottomSheet open={editing} onClose={() => setEditing(false)} title="Edit trip">
         <TripSetupForm
@@ -279,6 +338,6 @@ export function HostDashboard() {
           </Button>
         </div>
       </BottomSheet>
-    </Frame>
+    </AppScreen>
   );
 }

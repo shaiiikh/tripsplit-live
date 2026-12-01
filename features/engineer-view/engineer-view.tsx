@@ -28,25 +28,25 @@ export function EngineerView({ engineer }: { engineer: Engineer }) {
 
   return (
     <section aria-label="Engineer view" className="flex min-w-0 flex-col gap-4">
-      <div className="grid grid-cols-3 gap-3">
-        <div className="rounded-card bg-surface p-4">
-          <p className="text-subhead text-muted">AI</p>
-          <p className="text-title2 font-semibold">{engineer.aiEnabled ? "On" : "Resting"}</p>
+      <div className="grid grid-cols-3 gap-2">
+        <div className="min-w-0 rounded-card bg-surface p-3 shadow-card">
+          <p className="text-footnote text-muted">AI</p>
+          <p className="text-title3 font-semibold">{engineer.aiEnabled ? "On" : "Resting"}</p>
         </div>
-        <div className="rounded-card bg-surface p-4">
-          <p className="text-subhead text-muted">AI budget left</p>
-          <p className="money text-title2 font-semibold">
+        <div className="min-w-0 rounded-card bg-surface p-3 shadow-card">
+          <p className="text-footnote text-muted">AI budget left</p>
+          <p className="money text-title3 font-semibold">
             {left} / {engineer.budget}
           </p>
           {cooling && <p className="text-footnote text-muted">Cooling down</p>}
         </div>
-        <div className="rounded-card bg-surface p-4">
-          <p className="text-subhead text-muted">Blocked so far</p>
-          <p className="money text-title2 font-semibold">{engineer.blocked.length}</p>
+        <div className="min-w-0 rounded-card bg-surface p-3 shadow-card">
+          <p className="text-footnote text-muted">Blocked so far</p>
+          <p className="money text-title3 font-semibold">{engineer.blocked.length}</p>
         </div>
       </div>
 
-      <div className="grid min-w-0 grid-cols-2 gap-4">
+      <div className="grid min-w-0 grid-cols-1 gap-4">
         <GroupList title="Blocked attempts">
           {engineer.blocked.length === 0 ? (
             <GroupRow>
@@ -94,7 +94,7 @@ export function EngineerView({ engineer }: { engineer: Engineer }) {
 
       <section className="flex flex-col gap-2">
         <h2 className="px-4 text-footnote uppercase text-muted">Exact context sent on the last plan or nudge</h2>
-        <pre className="max-h-64 overflow-auto whitespace-pre-wrap break-words rounded-card bg-surface p-4 font-mono text-footnote">
+        <pre className="max-h-64 overflow-auto whitespace-pre-wrap break-words rounded-card bg-surface p-4 font-mono text-caption shadow-card">
           {engineer.lastContext ? JSON.stringify(engineer.lastContext, null, 2) : "No plan or nudge yet. Only first names, counts and amounts are ever sent."}
         </pre>
       </section>

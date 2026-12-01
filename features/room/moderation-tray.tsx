@@ -35,7 +35,7 @@ export function ModerationTray({ roomId, pending, onChange }: { roomId: string; 
 
   return (
     <section aria-label="Waiting for approval" className="flex flex-col gap-3">
-      <div className="flex items-center justify-between gap-3 px-4">
+      <div className="flex items-center justify-between gap-3 px-1">
         <h2 className="text-headline">Waiting ({pending.length})</h2>
         {cleanCount > 0 && (
           <Button block={false} variant="secondary" busy={busy} busyLabel="Approving…" onClick={() => run(() => approveAllClean(roomId))}>
@@ -45,7 +45,7 @@ export function ModerationTray({ roomId, pending, onChange }: { roomId: string; 
       </div>
       {error && <Banner tone="danger">{error}</Banner>}
       {pending.length === 0 ? (
-        <p className="px-4 text-subhead text-muted">No one is waiting.</p>
+        <p className="px-1 text-subhead text-muted">No one is waiting. New names appear here first.</p>
       ) : (
         <GroupList>
           {pending.map((p) => {

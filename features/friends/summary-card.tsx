@@ -1,9 +1,8 @@
 // The Home tab's balance card: one huge number, red for what I still owe and green once
 // I'm paid up (Cash App / Splitwise style), the monthly saving, a progress bar, and the
-// main action. The number counts up when a payment lands.
+// main action. Plain numbers (no count-up) keep the animation library off the phone.
 import type { ReactNode } from "react";
 import { CircleCheck } from "lucide-react";
-import { NumberTicker } from "@/components/ui/number-ticker";
 import { formatPkr } from "@/lib/money/format";
 import { cn } from "@/lib/utils";
 import type { PhoneMe } from "./phone-state";
@@ -23,7 +22,7 @@ export function SummaryCard({ me, action }: { me: PhoneMe; action?: ReactNode })
           {paidUp ? "You're all paid up" : me.provisional ? "Your share (once approved)" : "You still owe"}
         </p>
         <p className={cn("money text-[3rem] font-bold leading-none tracking-tight", paidUp ? "text-success-text" : "text-danger-text")}>
-          Rs <NumberTicker value={paidUp ? me.paidPkr : me.owedPkr} />
+          Rs {formatPkr(paidUp ? me.paidPkr : me.owedPkr)}
         </p>
         <p className="text-subhead text-muted">{paidUp ? "Thank you! Your share is covered." : saving}</p>
       </div>
