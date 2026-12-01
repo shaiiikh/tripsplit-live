@@ -46,6 +46,7 @@ export function HostDashboard() {
   const { load, connection, refresh } = useHostSnapshot();
   const [tab, setTab] = useState<Tab>("home");
   const [editing, setEditing] = useState(false);
+  const [newTrip, setNewTrip] = useState(false);
   const [editKey, setEditKey] = useState(0);
   const [engineer, setEngineer] = useState(false);
   const [confirm, setConfirm] = useState<Confirm>(null);
@@ -286,6 +287,18 @@ export function HostDashboard() {
           <GroupRow>
             <button
               type="button"
+              onClick={() => {
+                setEditKey((k) => k + 1);
+                setNewTrip(true);
+              }}
+              className="min-h-tap flex-1 text-left text-body text-accent-text"
+            >
+              Start a new trip
+            </button>
+          </GroupRow>
+          <GroupRow>
+            <button
+              type="button"
               disabled={closed}
               onClick={() => {
                 setEditKey((k) => k + 1);
@@ -315,6 +328,27 @@ export function HostDashboard() {
           </GroupRow>
         </GroupList>
       </TabPanel>
+
+      <BottomSheet open={newTrip} onClose={() => setNewTrip(false)} title="Start a new trip">
+        <div className="flex flex-col gap-4">
+          <p className="text-subhead text-muted">
+            {state.destination} closes for everyone (its totals stay saved), and the new trip gets a new code and QR.
+          </p>
+          <TripSetupForm
+            key={`new-${editKey}`}
+            onDone={() => {
+              const previous = roomId;
+              void closeRoom(previous)
+                .catch(() => null)
+                .finally(() => {
+                  setNewTrip(false);
+                  setTab("home");
+                  void refresh();
+                });
+            }}
+          />
+        </div>
+      </BottomSheet>
 
       <BottomSheet open={editing} onClose={() => setEditing(false)} title="Edit trip">
         <TripSetupForm

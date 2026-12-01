@@ -483,3 +483,25 @@ The owner called this "Prompt 7". It is numbered 8 because Prompt 7 was already 
 - Why: final approvals, a last check on the phone, and the release.
 - What changed: #21 to #23 merged and live; v1.1.0 tagged; the result logged in DEVICES.md (row 6).
 - PR: #21, #22, #23, #24
+
+### Prompt 28 (Refine)
+
+- Prompt:
+
+  > On the laptop, the Reset room sheet opens outside the phone. Everything must stay inside the phone, and the frame should look like a real iPhone.
+
+  > approved #25
+
+- Why: sheets opened over the whole page, and the frame looked like a plain outline.
+- What changed: sheets and their dimming are placed over the phone's screen; the frame has a titanium edge, side buttons and a 9:41 status bar.
+- PR: #25
+
+### Prompt 29 (Refine)
+
+- Prompt:
+
+  > Why does the trip always say Hunza?
+
+- Why: the setup form was prefilled with the Hunza demo values, the host always sees the latest trip, Reset keeps the setup, and previews share the production database, so the first trip stayed on every screen.
+- What changed: the form starts empty with examples as hints, and Admin has "Start a new trip", which creates the new trip and closes the old one. DEMO.md updated.
+- PR: #26
