@@ -8,8 +8,8 @@ The rehearsal script for the TripSplit Live demo at SZABIST. Times are a guide. 
    ```
    https://tripsplit-live.vercel.app/host
    ```
-2. Sign in with the host PIN (it stays signed in for 12 hours). In **Admin**, set **Appearance** to **Light**, and **Reset room** if an old room is open.
-3. Plan the trip: Hunza, 3 days, 3 months, transport 90,000, hotel 120,000, food 60,000. Tap **Create trip and get a code**. The 3-hour clock starts now.
+2. Sign in with the host PIN (it stays signed in for 12 hours). In **Admin**, set **Appearance** to **Light**. If an old trip is showing, tap **Start a new trip** (it closes the old one).
+3. Plan the trip (the form starts empty): for example Hunza, 3 days, 3 months, transport 90000, hotel 120000, food 60000. Tap **Create trip and get a code**. The 3-hour clock starts now.
 4. In **Admin**, check the switch is green (**AI on**).
 5. On your own phone, scan the QR on **Home**, create your profile and join, then approve yourself in **Friends**. It proves the room works before anyone else joins.
 
