@@ -51,7 +51,7 @@ export type PhoneState = {
 export async function roomByCode(code: string) {
   const { data, error } = await adminClient()
     .from("rooms")
-    .select("id, version, status, expires_at")
+    .select("id, version, status, expires_at, ai_enabled")
     .eq("code", code)
     .order("created_at", { ascending: false })
     .limit(1)
