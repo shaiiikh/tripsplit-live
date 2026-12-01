@@ -129,3 +129,4 @@ Build started: 1:28 PM PKT, Tuesday 1 December 2026.
   - A stalled poll could freeze a phone's updates forever.
   - All are fixed (REVIEWS.md, PR #12).
 - Also: the owner's Playwright hook matched a line that merely started with the word "Playwright" inside a docs heredoc, and blocked the command. Docs that mention it are now written with the file tool, not the shell.
+

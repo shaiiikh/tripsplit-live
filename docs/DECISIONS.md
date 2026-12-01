@@ -249,3 +249,4 @@ The owner reviewed v1 on production and found it read as a generic dark dashboar
   | 3 | `/host` | 347 KB | Realtime client and Motion; projector only |
 
   The brief's 150 KB target is below the framework's own floor. The practical rule is now "the phone page adds no more than 20 KB above the framework", which it meets.
+
