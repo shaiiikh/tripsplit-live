@@ -18,7 +18,7 @@ const variants: Record<Variant, string> = {
 type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
   variant?: Variant;
   capsule?: boolean;
-  /** Full width on phones, natural width from 640 px up. */
+  /** Full width on phones, natural width from 640 px up (the iOS default; pass false for inline buttons). */
   block?: boolean;
   busy?: boolean;
   busyLabel?: string;
@@ -27,7 +27,7 @@ type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
 export function Button({
   variant = "primary",
   capsule = false,
-  block = false,
+  block = true,
   busy = false,
   busyLabel = "Sending…",
   disabled,
@@ -46,7 +46,7 @@ export function Button({
       onClick={busy ? (event) => event.preventDefault() : onClick}
       className={cn(
         "inline-flex min-h-button min-w-tap select-none items-center justify-center gap-2 px-5 text-headline",
-        "transition-transform duration-press ease-out active:scale-[0.97]",
+        "transition-transform duration-press ease-out active:scale-[0.97] aria-busy:active:scale-100",
         "disabled:cursor-not-allowed disabled:opacity-40 disabled:active:scale-100",
         capsule ? "rounded-full" : "rounded-button",
         block && "w-full sm:w-auto",

@@ -53,7 +53,7 @@ export const palette: { light: Palette; dark: Palette } = {
     bg: "#F2F2F7",
     surface: "#FFFFFF",
     surface2: "#F2F2F7",
-    raised: "#FFFFFF",
+    raised: "#F2F2F7", // iOS grouped sheets: white rows sit on a light grey sheet
     text: "#000000",
     muted: "#6C6C70",
     faint: "#A2A2A7",
@@ -87,17 +87,17 @@ export const palette: { light: Palette; dark: Palette } = {
     accent: TINT,
     onAccent: "#000000",
     accentText: TINT,
-    accentSoft: mix(TINT, "#1C1C1E", 0.18),
+    accentSoft: mix(TINT, "#1C1C1E", 0.15),
     focus: TINT,
     success: "#30D158",
     successText: "#30D158",
-    successSoft: mix("#30D158", "#1C1C1E", 0.18),
+    successSoft: mix("#30D158", "#1C1C1E", 0.15),
     warning: "#FF9F0A",
     warningText: "#FF9F0A",
-    warningSoft: mix("#FF9F0A", "#1C1C1E", 0.18),
+    warningSoft: mix("#FF9F0A", "#1C1C1E", 0.15),
     danger: "#FF453A",
-    dangerText: "#FF6961",
-    dangerSoft: mix("#FF453A", "#1C1C1E", 0.18),
+    dangerText: "#FF8A84",
+    dangerSoft: mix("#FF453A", "#1C1C1E", 0.15),
   },
 };
 
@@ -118,6 +118,10 @@ export const contrastPairs: [keyof Palette, keyof Palette][] = [
   ["warningText", "warningSoft"],
   ["dangerText", "dangerSoft"],
   ["dangerText", "surface"],
+  // A focused form row turns surface2, and its error text must still pass.
+  ["text", "surface2"],
+  ["muted", "surface2"],
+  ["dangerText", "surface2"],
 ];
 
 // Non-text pairs (WCAG 1.4.11, 3:1): control fills and focus rings against their surroundings.
@@ -182,5 +186,6 @@ export const easing = {
 export const spring = {
   ios: { type: "spring", stiffness: 300, damping: 30 },
   listInsert: { type: "spring", stiffness: 300, damping: 30 },
-  number: { type: "spring", stiffness: 120, damping: 24 },
+  // Same iOS spring for count-ups: settles in about 0.3 s, inside the 400 ms rule.
+  number: { type: "spring", stiffness: 300, damping: 30 },
 } as const;

@@ -31,7 +31,7 @@ export function DesignPreview() {
   }
 
   return (
-    <div className="pb-[9rem]">
+    <div>
       <main className="pt-safe px-screen mx-auto flex max-w-xl flex-col gap-6 pb-8">
         <header className="pt-4">
           <p className="text-subhead text-muted">Hunza trip · Room 4821</p>
@@ -95,7 +95,7 @@ export function DesignPreview() {
           <Banner>Reconnecting… your change will be sent when you are back online.</Banner>
           <Banner tone="danger">This room is closed. Totals are final.</Banner>
           <EmptyState title="Waiting for friends" body="Scan the QR code on the screen to join the trip." />
-          <ErrorState title="Couldn't load the trip" body="Check your connection and try again." action={<Button variant="secondary">Try again</Button>} />
+          <ErrorState title="Couldn't load the trip" body="Check your connection and try again." action={<Button variant="secondary" block={false}>Try again</Button>} />
         </section>
 
         <section aria-label="Projector sample" className="theme-dark flex flex-col gap-4 rounded-card bg-bg p-6 text-text">
@@ -114,6 +114,8 @@ export function DesignPreview() {
           </div>
         </section>
       </main>
+      {/* Leaves room so the last card is never hidden under the action bar. */}
+      <div aria-hidden className="h-32" />
 
       <ActionBar>
         <Button block capsule className="sm:w-full" onClick={() => setSheetOpen(true)}>

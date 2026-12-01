@@ -14,9 +14,9 @@ export function FieldGroup({ children, footer, className }: { children: ReactNod
   );
 }
 
-export function FieldError({ id, children }: { id?: string; children: ReactNode }) {
+export function FieldError({ id, inset = true, children }: { id?: string; inset?: boolean; children: ReactNode }) {
   return (
-    <p id={id} className="flex items-center gap-1 px-4 text-footnote text-danger-text">
+    <p id={id} className={cn("flex items-center gap-1 text-footnote text-danger-text", inset && "px-4")}>
       <CircleAlert aria-hidden className="size-4 shrink-0" />
       {children}
     </p>
@@ -36,7 +36,7 @@ export function Field({ label, hint, error, className, id, ...props }: FieldProp
   const errorId = error ? `${inputId}-error` : undefined;
 
   return (
-    <div className={cn("flex flex-col px-4 py-2 focus-within:bg-surface2", className)}>
+    <div className={cn("field-row flex flex-col px-4 py-2 focus-within:bg-surface2", className)}>
       <label htmlFor={inputId} className="text-footnote text-muted">
         {label}
       </label>
@@ -54,7 +54,9 @@ export function Field({ label, hint, error, className, id, ...props }: FieldProp
       )}
       {error && (
         <div className="pb-1">
-          <FieldError id={errorId}>{error}</FieldError>
+          <FieldError id={errorId} inset={false}>
+            {error}
+          </FieldError>
         </div>
       )}
     </div>
