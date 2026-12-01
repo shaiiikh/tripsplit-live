@@ -67,3 +67,15 @@ Build started: 1:28 PM PKT, Tuesday 1 December 2026.
   - 61 tests, including a randomised check over 1,000 rooms.
 - What broke: switching to this branch while the design-system PR was open left `node_modules` out of step with the code: the design branch had removed packages that `main` still imports. Typecheck failed for reasons unrelated to this slice. Lesson: after changing dependencies on one branch, run `npm ci` when moving to another.
 - What broke: the fresh review found that the Arabic decimal separator (٫) was being deleted like a comma, so "۱۲٫۵۰" (12.50) became Rs 1,250, 100 times too much. It also found "1.000" accepted as Rs 1. Both now fail with a clear message. Lesson: a character can look like punctuation and still carry meaning.
+
+## Slice 4b: design system v2, Apple HIG (PR #9)
+
+- Asked for: the owner reviewed v1 on production; it read as a generic dark dashboard, not an Apple app. Rework tokens and components to the iOS 26 Human Interface Guidelines before the host room merges.
+- Built:
+  - Grouped iOS backgrounds, the workshop-green tint with system colours for meaning only, and Dynamic Type in rem.
+  - A theme that allows only 4-to-32 px spacing.
+  - Settings-style grouped lists with hairlines, filled form rows, 50 px buttons with an in-button spinner, and icon status chips.
+  - Liquid Glass on the action bar and sheet header only, sweep skeletons, and iOS springs.
+  - The projector is forced dark.
+- What broke: the owner's tint (#19B37B) with white text is 2.7:1, and Apple's default secondary label is 3.5:1; both fail WCAG AA. The contrast test caught every failure before anything shipped. Each failing pair uses a darker value, and all 38 checks pass with the ratios listed in DECISIONS.md.
+- Also verified (Prompt 11): all three pinned SHAs are official, tagged and on their repo's `main`; details in REVIEWS.md.

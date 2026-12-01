@@ -1,135 +1,186 @@
-// Design tokens: the single source for colour, type, spacing, radius, shadow and motion.
-// Tailwind reads these (tailwind.config.ts) and turns the colours into CSS variables, so
-// components only ever use token names. A unit test checks every text colour pair for
-// WCAG AA contrast in both themes.
+// Design tokens, following Apple's Human Interface Guidelines (iOS 26): grouped
+// backgrounds, one tint, system colours for meaning only, the Dynamic Type scale, an
+// 4-to-32 spacing scale and iOS springs. Tailwind reads these (tailwind.config.ts) and
+// turns the colours into CSS variables, so components only ever use token names. A unit
+// test checks every text pair for WCAG AA in both themes. Where Apple's default colour
+// fails AA we use Apple's own "Increase Contrast" value instead (docs/DECISIONS.md).
 
 export type Palette = {
-  bg: string;
-  surface: string;
-  surface2: string;
-  text: string;
-  muted: string;
-  border: string;
-  inputBorder: string;
-  accent: string;
-  accentText: string;
-  onAccent: string;
-  accentSoft: string;
-  danger: string;
-  onDanger: string;
-  dangerSoft: string;
-  dangerText: string;
+  bg: string; // systemGroupedBackground: the page
+  surface: string; // secondarySystemGroupedBackground: cards and rows
+  surface2: string; // tertiary: inset fills inside cards
+  raised: string; // sheets and raised panels
+  text: string; // label
+  muted: string; // secondaryLabel (AA-adjusted)
+  faint: string; // tertiaryLabel: decorative only (chevrons, disabled), never body text
+  separator: string; // hairlines between rows
+  fill: string; // systemFill: skeletons, tracks
+  accent: string; // the tint as a fill (buttons, toggles, progress)
+  onAccent: string; // label on a tint fill
+  accentText: string; // tint as text (links, plain buttons)
+  accentSoft: string; // tinted fill for secondary buttons
   focus: string;
+  success: string; // system green (icons and fills)
+  successText: string;
+  successSoft: string;
+  warning: string; // system orange
+  warningText: string;
+  warningSoft: string;
+  danger: string; // system red
+  dangerText: string;
+  dangerSoft: string;
 };
 
-// Calm off-white and near-black, with one accent: "Attabad teal", after the lake on the
-// road to Hunza. Red is reserved for errors and "owes", never decoration.
+// Blends a colour over a background at an alpha, giving the exact hex the eye sees, so
+// tinted fills can be contrast-tested like any other colour.
+function mix(hex: string, over: string, alpha: number): string {
+  const channel = (h: string, i: number) => parseInt(h.slice(i, i + 2), 16);
+  return (
+    "#" +
+    [1, 3, 5]
+      .map((i) => Math.round(channel(hex, i) * alpha + channel(over, i) * (1 - alpha)))
+      .map((v) => v.toString(16).padStart(2, "0"))
+      .join("")
+      .toUpperCase()
+  );
+}
+
+const TINT = "#19B37B"; // the workshop green
+const TINT_DARK_TEXT = "#0B7A53"; // the same green, dark enough for text on light backgrounds
+
 export const palette: { light: Palette; dark: Palette } = {
   light: {
-    bg: "#FAF9F6",
+    bg: "#F2F2F7",
     surface: "#FFFFFF",
-    surface2: "#F1EFEA",
-    text: "#141414",
-    muted: "#5C5A55",
-    border: "#E2DFD8",
-    inputBorder: "#8C887F",
-    accent: "#0B7A75",
-    accentText: "#0A6964",
+    surface2: "#F2F2F7",
+    raised: "#FFFFFF",
+    text: "#000000",
+    muted: "#6C6C70",
+    faint: "#A2A2A7",
+    separator: "#C6C6C8",
+    fill: "#E3E3E8",
+    accent: TINT_DARK_TEXT,
     onAccent: "#FFFFFF",
-    accentSoft: "#E1F1EF",
-    danger: "#B42318",
-    onDanger: "#FFFFFF",
-    dangerSoft: "#FCEBE9",
-    dangerText: "#A21F15",
-    focus: "#0B7A75",
+    accentText: TINT_DARK_TEXT,
+    accentSoft: mix(TINT, "#FFFFFF", 0.14),
+    focus: TINT_DARK_TEXT,
+    success: "#34C759",
+    successText: "#1B6E2F",
+    successSoft: mix("#34C759", "#FFFFFF", 0.15),
+    warning: "#FF9500",
+    warningText: "#9A4700",
+    warningSoft: mix("#FF9500", "#FFFFFF", 0.15),
+    danger: "#FF3B30",
+    dangerText: "#C1000F",
+    dangerSoft: mix("#FF3B30", "#FFFFFF", 0.12),
   },
   dark: {
-    bg: "#111111",
-    surface: "#1A1A1A",
-    surface2: "#252523",
-    text: "#F2F1EE",
-    muted: "#A8A59F",
-    border: "#33322F",
-    inputBorder: "#6E6B65",
-    accent: "#3DBDB2",
-    accentText: "#5FD1C7",
-    onAccent: "#06211F",
-    accentSoft: "#12302E",
-    danger: "#F97066",
-    onDanger: "#2A0805",
-    dangerSoft: "#3A1714",
-    dangerText: "#FDA29B",
-    focus: "#5FD1C7",
+    bg: "#000000",
+    surface: "#1C1C1E",
+    surface2: "#3A3A3C",
+    raised: "#2C2C2E",
+    text: "#FFFFFF",
+    muted: "#AEAEB2",
+    faint: "#636366",
+    separator: "#38383A",
+    fill: "#3A3A3C",
+    accent: TINT,
+    onAccent: "#000000",
+    accentText: TINT,
+    accentSoft: mix(TINT, "#1C1C1E", 0.18),
+    focus: TINT,
+    success: "#30D158",
+    successText: "#30D158",
+    successSoft: mix("#30D158", "#1C1C1E", 0.18),
+    warning: "#FF9F0A",
+    warningText: "#FF9F0A",
+    warningSoft: mix("#FF9F0A", "#1C1C1E", 0.18),
+    danger: "#FF453A",
+    dangerText: "#FF6961",
+    dangerSoft: mix("#FF453A", "#1C1C1E", 0.18),
   },
 };
 
-// Text and background pairs that must meet WCAG AA (4.5:1) in both themes.
+// Text pairs that must meet WCAG AA (4.5:1) in both themes.
 export const contrastPairs: [keyof Palette, keyof Palette][] = [
   ["text", "bg"],
   ["text", "surface"],
-  ["text", "surface2"],
+  ["text", "raised"],
   ["muted", "bg"],
   ["muted", "surface"],
-  ["muted", "surface2"],
+  ["muted", "raised"],
   ["accentText", "bg"],
   ["accentText", "surface"],
+  ["accentText", "raised"],
   ["accentText", "accentSoft"],
   ["onAccent", "accent"],
-  ["dangerText", "bg"],
-  ["dangerText", "surface"],
+  ["successText", "successSoft"],
+  ["warningText", "warningSoft"],
   ["dangerText", "dangerSoft"],
-  ["onDanger", "danger"],
+  ["dangerText", "surface"],
 ];
 
-// Borders that mark a control (inputs) must reach 3:1 against what is around them.
+// Non-text pairs (WCAG 1.4.11, 3:1): control fills and focus rings against their surroundings.
 export const nonTextPairs: [keyof Palette, keyof Palette][] = [
-  ["inputBorder", "bg"],
-  ["inputBorder", "surface"],
-  ["accent", "bg"],
   ["accent", "surface"],
+  ["accent", "bg"],
+  ["focus", "surface"],
+  ["focus", "bg"],
 ];
 
-// Type scale in rem, so it follows the phone's text size setting. Body is 17px like iOS.
+// Dynamic Type (iOS default size), in rem so it follows the phone's text size setting.
+// [size, line height, letter spacing]. Titles get Apple's tighter tracking.
+const px = (n: number) => `${n / 16}rem`;
 export const fontSize = {
-  xs: ["0.8125rem", { lineHeight: "1.125rem" }],
-  sm: ["0.9375rem", { lineHeight: "1.375rem" }],
-  base: ["1.0625rem", { lineHeight: "1.5rem" }],
-  lg: ["1.25rem", { lineHeight: "1.75rem" }],
-  xl: ["1.5rem", { lineHeight: "2rem" }],
-  "2xl": ["2rem", { lineHeight: "2.375rem" }],
-  "3xl": ["2.75rem", { lineHeight: "3rem" }],
-  display: ["4rem", { lineHeight: "1" }],
-  mega: ["7rem", { lineHeight: "1" }],
+  caption: [px(12), { lineHeight: px(16) }],
+  footnote: [px(13), { lineHeight: px(18) }],
+  subhead: [px(15), { lineHeight: px(20) }],
+  callout: [px(16), { lineHeight: px(21) }],
+  body: [px(17), { lineHeight: px(22), letterSpacing: "-0.026em" }],
+  headline: [px(17), { lineHeight: px(22), letterSpacing: "-0.026em", fontWeight: "600" }],
+  title3: [px(20), { lineHeight: px(25), letterSpacing: "-0.023em" }],
+  title2: [px(22), { lineHeight: px(28), letterSpacing: "-0.02em" }],
+  title1: [px(28), { lineHeight: px(34), letterSpacing: "-0.014em" }],
+  "large-title": [px(34), { lineHeight: px(41), letterSpacing: "-0.012em", fontWeight: "700" }],
+  // Projector sizes, Fitness-style big numbers.
+  display: [px(64), { lineHeight: "1", letterSpacing: "-0.02em" }],
+  mega: [px(112), { lineHeight: "1", letterSpacing: "-0.03em" }],
 } as const;
 
 export const fontFamily = {
-  sans: [
-    "-apple-system",
-    "BlinkMacSystemFont",
-    '"SF Pro Text"',
-    "Inter",
-    '"Segoe UI"',
-    "Roboto",
-    '"Noto Sans"',
-    "sans-serif",
-  ],
+  sans: ["-apple-system", "BlinkMacSystemFont", '"SF Pro Text"', '"SF Pro Display"', "Inter", "system-ui", "sans-serif"],
+  // Money numbers: SF Pro Rounded where the system has it, otherwise the normal stack.
+  rounded: ["ui-rounded", '"SF Pro Rounded"', "-apple-system", "BlinkMacSystemFont", "system-ui", "sans-serif"],
 };
 
-export const radius = { sm: "0.5rem", md: "0.75rem", lg: "1rem", xl: "1.5rem" } as const;
-
-export const shadow = {
-  card: "0 1px 2px rgb(0 0 0 / 0.04), 0 1px 1px rgb(0 0 0 / 0.03)",
-  sheet: "0 -8px 32px rgb(0 0 0 / 0.12)",
+// Spacing for padding, margins and gaps: only 4, 8, 12, 16, 20, 24 and 32 px.
+export const spacing = {
+  0: "0",
+  1: px(4),
+  2: px(8),
+  3: px(12),
+  4: px(16),
+  5: px(20),
+  6: px(24),
+  8: px(32),
 } as const;
 
-// Motion: short durations and strong ease-out curves; springs for things that move.
-export const duration = { press: "160ms", fast: "200ms", base: "260ms", sheet: "420ms" } as const;
+export const radius = {
+  sm: px(8),
+  button: px(12),
+  card: px(16),
+  sheet: px(24),
+} as const;
+
+// iOS motion: springs around stiffness 300 and damping 30; nothing longer than 400 ms.
+export const duration = { press: "120ms", fast: "200ms", base: "280ms", sheet: "380ms" } as const;
 export const easing = {
   out: "cubic-bezier(0.23, 1, 0.32, 1)",
-  inOut: "cubic-bezier(0.77, 0, 0.175, 1)",
-  drawer: "cubic-bezier(0.32, 0.72, 0, 1)",
+  // A gentle overshoot for sheets sliding up.
+  spring: "cubic-bezier(0.34, 1.26, 0.64, 1)",
 } as const;
 export const spring = {
-  listInsert: { type: "spring", duration: 0.45, bounce: 0.15 },
-  number: { type: "spring", duration: 0.8, bounce: 0 },
+  ios: { type: "spring", stiffness: 300, damping: 30 },
+  listInsert: { type: "spring", stiffness: 300, damping: 30 },
+  number: { type: "spring", stiffness: 120, damping: 24 },
 } as const;

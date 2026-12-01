@@ -90,3 +90,18 @@ Every pull request gets two review layers before the owner approves it:
 | 6 | Invisible direction marks pasted from WhatsApp gave "not a number" | Fixed: invisible marks are removed first. |
 | 7 | SPEC contradicted itself for a share of 0 | Fixed: a share of 0 is Paid; SPEC 3 rows 5 and 8 updated. |
 | 8 | Tests missed these cases and did not check where the extra rupee goes | Fixed: 18 new cases, and the random test checks every share's exact value. |
+
+## Pinned action SHA verification (Prompt 11, logged in PR #9)
+
+The VS Code GitHub Actions extension reported "Unable to resolve action" for the checkout pin. Each pin was checked with `gh api`.
+- Tag ref: `git/ref/tags/<tag>` must point at the pinned commit.
+- Release: `releases/tags/<tag>` must be published, and not a draft or a prerelease.
+- Ancestry: `compare/main...<sha>` must show the commit is an ancestor of the official repo's `main`, so it is not a commit that exists only in a fork.
+
+| # | Workflow line | Pin | Tag | Tag points to pin | Release | On official `main` | Result |
+|---|---|---|---|---|---|---|---|
+| 1 | ci.yml:27 and secrets.yml:23 | actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 | v7.0.1 | yes | published 2026-07-20, not draft or prerelease | yes (1 commit behind `main`) | ✅ same SHA in both files |
+| 2 | ci.yml:30 | actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 | v7.1.0 | yes | published 2026-10-08, not draft or prerelease | yes (4 commits behind `main`) | ✅ |
+| 3 | secrets.yml (binary, not an action) | gitleaks 8.30.1 linux_x64, SHA-256 551f6fc8… | v8.30.1 | n/a | published, not draft | n/a | ✅ checksum from the official release's checksums file |
+
+Nothing needed fixing. The editor warning comes from the VS Code extension failing to resolve the action, not from the pin: GitHub's API resolves it, and CI has run with it.

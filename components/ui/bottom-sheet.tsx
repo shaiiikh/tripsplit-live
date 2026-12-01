@@ -109,7 +109,7 @@ export function BottomSheet({ open, onClose, title, children }: BottomSheetProps
         if (event.target === event.currentTarget) dismiss();
       }}
     >
-      <div className="pb-safe px-5 pt-2">
+      <div className="glass sticky top-0 z-10 px-4 pt-2">
         <div
           aria-hidden
           className="mx-auto flex h-6 w-16 cursor-grab touch-none items-center justify-center md:hidden"
@@ -119,22 +119,22 @@ export function BottomSheet({ open, onClose, title, children }: BottomSheetProps
           onPointerCancel={onPointerUp}
           onLostPointerCapture={endDrag}
         >
-          <span className="h-1.5 w-10 rounded-full bg-border" />
+          <span className="h-1.5 w-10 rounded-full bg-fill" />
         </div>
-        <div className="mb-4 mt-1 flex items-center justify-between gap-4">
-          <h2 id={titleId} className="text-xl font-semibold">
+        <div className="flex items-center justify-between gap-4 pb-2">
+          <h2 id={titleId} className="text-title3 font-semibold">
             {title}
           </h2>
           <button
             type="button"
             onClick={dismiss}
-            className="min-h-tap min-w-tap rounded-md px-2 text-base font-semibold text-accent-text"
+            className="min-h-tap min-w-tap rounded-full px-3 text-headline text-accent-text"
           >
             Close
           </button>
         </div>
-        {children}
       </div>
+      <div className="pb-safe px-4 pt-3">{children}</div>
     </dialog>
   );
 }

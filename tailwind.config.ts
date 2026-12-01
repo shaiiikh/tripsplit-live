@@ -1,18 +1,10 @@
 // Tailwind theme built only from lib/design/tokens.ts. Colours become CSS variables that
-// switch with the system's light or dark setting, so components use names like `bg-surface`
-// and never raw hex values.
+// follow the system's light or dark setting (the `.theme-dark` class forces dark, for the
+// projector). Padding, margins and gaps can only use the 4-to-32 spacing scale.
 import type { Config } from "tailwindcss";
 import plugin from "tailwindcss/plugin";
-import {
-  duration,
-  easing,
-  fontFamily,
-  fontSize,
-  palette,
-  radius,
-  shadow,
-  type Palette,
-} from "./lib/design/tokens";
+import defaultTheme from "tailwindcss/defaultTheme";
+import { duration, easing, fontFamily, fontSize, palette, radius, spacing, type Palette } from "./lib/design/tokens";
 
 const kebab = (name: string) => name.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`);
 
@@ -28,16 +20,22 @@ export default {
   darkMode: "media",
   content: ["./app/**/*.{ts,tsx}", "./components/**/*.{ts,tsx}", "./features/**/*.{ts,tsx}"],
   theme: {
-    colors: { transparent: "transparent", current: "currentColor", ...colors },
+    colors: { transparent: "transparent", current: "currentColor", white: "#FFFFFF", black: "#000000", ...colors },
     fontFamily,
-    fontSize: fontSize as unknown as Record<string, [string, { lineHeight: string }]>,
+    fontSize: fontSize as unknown as Record<string, [string, Record<string, string>]>,
     borderRadius: { none: "0", ...radius, full: "9999px" },
-    boxShadow: { none: "none", ...shadow },
+    boxShadow: { none: "none" },
+    padding: spacing,
+    margin: { ...spacing, auto: "auto" },
+    gap: spacing,
+    space: spacing,
+    inset: { ...defaultTheme.spacing, ...spacing },
     extend: {
       transitionDuration: duration,
       transitionTimingFunction: easing,
-      minHeight: { tap: "2.75rem" },
+      minHeight: { tap: "2.75rem", button: "3.125rem" },
       minWidth: { tap: "2.75rem" },
+      borderWidth: { hairline: "0.5px" },
     },
   },
   plugins: [
@@ -47,16 +45,23 @@ export default {
         "@media (prefers-color-scheme: dark)": {
           ":root": { ...cssVariables(palette.dark), colorScheme: "dark" },
         },
+        ".theme-dark": { ...cssVariables(palette.dark), colorScheme: "dark" },
       });
-      // Safe-area padding keeps content clear of the notch, Dynamic Island and home bar.
       addUtilities({
+        // Safe areas keep content clear of the notch, Dynamic Island and home indicator.
         ".pt-safe": { paddingTop: "max(1rem, env(safe-area-inset-top))" },
         ".pb-safe": { paddingBottom: "max(1rem, env(safe-area-inset-bottom))" },
-        ".px-safe": {
+        // Screen margins: 16 px on phones, 20 px on larger screens, plus the safe area.
+        ".px-screen": {
           paddingLeft: "max(1rem, env(safe-area-inset-left))",
           paddingRight: "max(1rem, env(safe-area-inset-right))",
+          "@media (min-width: 40rem)": {
+            paddingLeft: "max(1.25rem, env(safe-area-inset-left))",
+            paddingRight: "max(1.25rem, env(safe-area-inset-right))",
+          },
         },
         ".tabular": { fontVariantNumeric: "tabular-nums" },
+        ".money": { fontFamily: fontFamily.rounded.join(", "), fontVariantNumeric: "tabular-nums" },
       });
     }),
   ],
