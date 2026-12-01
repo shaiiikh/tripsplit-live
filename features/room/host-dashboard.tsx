@@ -9,7 +9,7 @@ import { BottomSheet } from "@/components/ui/bottom-sheet";
 import { Button } from "@/components/ui/button";
 import { Banner, ErrorState, Skeleton } from "@/components/ui/states";
 import { EngineerView } from "@/features/engineer-view/engineer-view";
-import { closeRoom, resetRoom, setAiEnabled, type ActionResult } from "./host-actions";
+import { closeRoom, resetRoom, seedDemoRoom, setAiEnabled, type ActionResult } from "./host-actions";
 import { FriendsGrid } from "./friends-grid";
 import { FunFacts } from "./fun-facts";
 import { JoinQr } from "./join-qr";
@@ -150,6 +150,11 @@ export function HostDashboard() {
             <Button block={false} variant="destructive" onClick={() => setConfirm("reset")}>
               Reset room
             </Button>
+            {nobody && pending.length === 0 && !closed && (
+              <Button block={false} variant="secondary" busy={busy} busyLabel="Seeding…" onClick={() => run(() => seedDemoRoom(roomId))}>
+                Seed demo room
+              </Button>
+            )}
           </div>
         </aside>
       </main>
