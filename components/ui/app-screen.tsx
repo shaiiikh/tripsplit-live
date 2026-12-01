@@ -4,6 +4,7 @@
 // The frame is a transformed box, so the fixed tab bar pins to the frame, not the window.
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
+import { Brand } from "./brand";
 
 export function AppScreen({ children, tabBar, bar, className }: { children: ReactNode; tabBar?: ReactNode; bar?: ReactNode; className?: string }) {
   return (
@@ -17,15 +18,19 @@ export function AppScreen({ children, tabBar, bar, className }: { children: Reac
   );
 }
 
-/** Screen title row: a large title, an optional line under it and an optional item on the right. */
+/** Screen top: the app bar (brand on the left, an optional item on the right), then the
+ *  screen's large title with an optional line above it. */
 export function ScreenHeader({ title, subtitle, right }: { title: string; subtitle?: string; right?: ReactNode }) {
   return (
-    <header className="flex items-center justify-between gap-3 pt-2">
+    <header className="flex flex-col gap-4 pt-2">
+      <div className="flex min-h-tap items-center justify-between gap-3">
+        <Brand size="sm" />
+        {right}
+      </div>
       <div className="min-w-0">
         {subtitle && <p className="text-subhead text-muted">{subtitle}</p>}
         <h1 className="line-clamp-2 break-words text-large-title">{title}</h1>
       </div>
-      {right}
     </header>
   );
 }

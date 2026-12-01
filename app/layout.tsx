@@ -12,6 +12,8 @@ export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: "TripSplit Live",
   description: "Split a group trip live: join from your phone, see your share, mark what you paid.",
+  // Opened from the home screen it runs full screen, with the app name under the icon.
+  appleWebApp: { capable: true, title: "tripsplit", statusBarStyle: "default" },
 };
 
 export const viewport: Viewport = {
