@@ -8,7 +8,8 @@ import { BottomSheet } from "@/components/ui/bottom-sheet";
 import { Button } from "@/components/ui/button";
 import { Field, FieldGroup } from "@/components/ui/field";
 import { Banner } from "@/components/ui/states";
-import { parseAmount, amountErrorMessage } from "@/lib/money/amount";
+import { parseAmount, amountErrorMessage, MAX_PAYMENT_PKR } from "@/lib/money/amount";
+import { formatPkr } from "@/lib/money/format";
 import { PAYMENT_METHODS, paymentMethodIcon, paymentMethodLabel, type PaymentMethod } from "@/features/room/labels";
 import { cn } from "@/lib/utils";
 import { markPaid } from "./actions";
@@ -68,7 +69,7 @@ export function PaySheet({ code, open, suggested, onClose, onSaved }: Props) {
           if (!sending) void save();
         }}
       >
-        <FieldGroup>
+        <FieldGroup footer={<p className="px-4 text-footnote text-muted">Up to Rs {formatPkr(MAX_PAYMENT_PKR)} per payment.</p>}>
           <Field
             label="Amount (Rs)"
             inputMode="numeric"

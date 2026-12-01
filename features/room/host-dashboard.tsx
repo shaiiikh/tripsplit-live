@@ -158,7 +158,6 @@ export function HostDashboard() {
 
         <aside className="flex min-w-0 flex-col gap-4">
           {!closed && !nobody && <JoinQr code={state.code} />}
-          <MoneyDonut state={state} />
           <ModerationTray roomId={roomId} pending={pending} onChange={() => void refresh()} />
           <div className="flex items-center justify-between gap-3 rounded-card bg-surface px-4 py-3">
             <div>
@@ -245,6 +244,7 @@ export function HostDashboard() {
               </Button>
             )}
           </div>
+          <MoneyDonut state={state} />
         </aside>
       </main>
 

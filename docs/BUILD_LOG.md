@@ -197,3 +197,18 @@ Build started: 1:28 PM PKT, Tuesday 1 December 2026.
   - The nudge could name people nobody sent.
   - An AI run blocked every other host button for up to 45 seconds.
   - All are fixed (REVIEWS.md, PR #16).
+
+## Release: merges and README (release PR)
+
+- Approval: the owner approved #13, #14, #15 and #16 after reading the PR summaries, without testing any of the four previews on a device (Prompt 18). None of them has a device result. The DEVICES.md checklist runs on the owner's iPhone and laptop against production before the release PR is approved.
+- Merged #13 to #16 in order, each with green CI, and each next PR retargeted to `main` before the one underneath merged. Production deployed from `main` (Vercel status "Deployment has completed"); `/`, `/host` and `/j` answer 200.
+- What broke: #14 and #15 conflicted with `main` in docs/BUILD_LOG.md after the PR below them merged. Both were append conflicts; both sides were kept and CI ran again before merging.
+
+## Production device test and usability fixes (release PR)
+
+- Ran on production by the owner, 9:20 to 9:37 PM: join, approve, a Rs 5,000 JazzCash payment, Plan our trip, Nudge, Engineer view and an injection name all worked (DEVICES.md rows 4 and 5).
+- What broke: nothing crashed, but the owner could not use the app without being told each step.
+  - After joining, the phone said "The host will approve your name in a moment", which did not say the host is the person at the projector.
+  - With one friend, the share was the whole trip (Rs 270,000), so the first payment was refused as over Rs 100,000, with no hint before typing.
+  - On a laptop screen the AI buttons and room buttons sat below the fold.
+- Fixed in the release PR. Lesson: the first person to use the app must be someone who did not build it; every slice had passed its checks, and none of them asked "does a new user know what to do next?".
