@@ -451,3 +451,17 @@ The owner called this "Prompt 7". It is numbered 8 because Prompt 7 was already 
 - Why: polish the frontend with the design skills, show the app in a phone frame on the big screen, make it bright by default, and use a charcoal black-and-white look.
 - What changed: the design-polish review applied (press feedback, gentle entrances, reduced motion); a bug where every tab showed at once was fixed; light by default with an Appearance setting; the phone frame; the charcoal accent. Amoeba was not installed (see DECISIONS.md). The host PIN stays: it is the only thing that makes the owner the admin of a public link.
 - PR: #18
+
+### Prompt 24 (Verify)
+
+- What I said:
+
+  > where is the app name adn all ta loog you can decide aesthetic
+
+  > approved #18
+
+  > now whatis elft we need ot finalize it bro
+
+- Why: the brand on every screen, then approval of the redesign and the list of what is left.
+- What changed: the logo and name in every app bar, app icons and a home-screen manifest; #18 merged and live; DEMO.md and DEVICES.md rewritten for the one-app flow.
+- PR: #18, #19

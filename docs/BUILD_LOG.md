@@ -212,3 +212,13 @@ Build started: 1:28 PM PKT, Tuesday 1 December 2026.
   - With one friend, the share was the whole trip (Rs 270,000), so the first payment was refused as over Rs 100,000, with no hint before typing.
   - On a laptop screen the AI buttons and room buttons sat below the fold.
 - Fixed in the release PR. Lesson: the first person to use the app must be someone who did not build it; every slice had passed its checks, and none of them asked "does a new user know what to do next?".
+
+## One mobile app (PR #18)
+
+- Asked for: one mobile app on every screen instead of a projector dashboard, a sign-up, the host planning the trip and sharing a code, a black-and-white look, the real payment logos, and the app name and logo (Prompts 20 to 23).
+- Built, visuals only (no server, database, guard or AI changes): a bottom tab bar for friends (Home, Friends, Trip) and the host (Home, Friends, Trip, Admin); a profile sign-up remembered on the phone; an invite card with QR, code, Copy link and Share; Fluent 3D emoji avatars; the official payment logos; a charcoal accent; light by default with an Appearance setting; a phone frame on laptops; the split-mountain logo, app icons and a home-screen manifest. Phone JS stays at 184 KB gzipped.
+- What broke, found from the owner's screenshots of the preview:
+  - Every tab showed at once: a `flex` class cancelled the `hidden` attribute on inactive tab panels.
+  - The last content sat under the tab bar: `pb-28` is not in this project's spacing scale, so it produced no padding at all. A search found no other off-scale spacing.
+  - The AI switch was invisible in dark mode: a white knob on the near-white dark accent. It is green when on now.
+- Lesson: a class the theme does not define fails silently, with no build error. Check the scale before using a spacing class.
