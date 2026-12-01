@@ -145,6 +145,22 @@ The owner called this "Prompt 7". It is numbered 8 because Prompt 7 was already 
 - What changed: docs/DEVICES.md (new). The device model was left as a template placeholder in the message, so it is recorded as "not stated" until the owner fills it in.
 - PR: #7
 
+### Prompt 9 (Verify)
+
+- What I said:
+
+  > approved #7
+  >
+  > Correction to Prompt 8: I did not actually test /design on a phone. The preview was returning Internal Server Error at the time because Vercel had no env vars, and I sent the message with the template text by mistake. Remove that row from docs/DEVICES.md and log this correction honestly in BUILD_LOG.md. Env vars are now in Vercel (Production and Preview) and I am redeploying. I will do the real device test on the next preview and give you the real phone model then.
+  >
+  > Good catch on .env.development.local. Keep it.
+  >
+  > Log this as Prompt 9.
+
+- Why: the device result logged under Prompt 8 never happened; the preview was failing at runtime.
+- What changed: docs/DEVICES.md (row removed), docs/BUILD_LOG.md (correction)
+- PR: #10
+
 ### Prompt 10 (Refine)
 
 - What I said:
@@ -199,3 +215,60 @@ The owner called this "Prompt 7". It is numbered 8 because Prompt 7 was already 
 - Why: an editor warning raised the question of whether a pinned action could be an imposter commit from a fork.
 - What changed: docs/REVIEWS.md (verification log; no workflow change was needed)
 - PR: #9
+
+### Prompt 12 (Refine)
+
+- What I said:
+
+  > Design direction for the real screens (log as the next prompt, stage Refine). Keep PR #9's iOS foundation. Build the screens with the patterns used by Splittr, Split Calculator, Splitwise and Splid, never their branding, logos, colours or exact layouts.
+  >
+  > Phone screen:
+  > 1. Trip header: a hero area with the destination name over a scenic background (an SVG mountain silhouette in our tint with a soft gradient; no stock photos), and the trip dates and member count below it.
+  > 2. Summary card right under it, the biggest numbers on screen: "Your share Rs 50,000", then "Paid" and "Still to pay", then "Save Rs 10,000 a month" with a small progress ring.
+  > 3. Three tabs: People, Trip, Summary.
+  > 4. People tab: inset grouped rows, each with a round avatar (their emoji on a soft colour picked from their name), first name, a thin bar showing how much of their share is paid, and a right-aligned chip: green "Paid", orange "Owes Rs 12,000", grey "Waiting". My row is pinned at the top and marked "You". A "Who still owes" order puts the largest amount first.
+  > 5. Trip tab: category rows for Transport, Hotel and Food, each with a round tinted icon (bus, bed, fork), the amount, the percentage and a thin progress bar.
+  > 6. Summary tab: the money chart and the AI trip plan cards once generated.
+  > 7. One full-width primary button fixed at the bottom with the Liquid Glass bar: "Mark as paid".
+  > 8. Friendly empty states with one line and an emoji.
+  >
+  > Projector (host):
+  > 1. A large trip header with the destination, total, collected, still owed and a large progress bar with count-up numbers.
+  > 2. Friends as a grid of large avatar cards with a status chip.
+  > 3. A donut chart of where the money goes, with the same category colours and icons.
+  > 4. A "Fun facts" strip with positive facts only: "First to pay", "Most generous", "Fastest to join". Never show who owes the most; that shames students in front of their class.
+  > 5. The QR code and room code always visible in one corner.
+  >
+  > Apply this in slice 6 (host) and slice 7 (phone), not as a separate PR, and stay inside the 5 PM cut discussion. Put light and dark mode screenshots of each screen in the PR description.
+
+- Why: the screens needed a clear visual direction from proven split-bill apps, on top of the new iOS foundation.
+- What changed (slice 6): features/room/* (projector layout, avatar cards, donut, fun facts, always-visible QR), components/ui/avatar.tsx, avatar tokens. The phone part lands in slice 7.
+- PR: #10 (projector). The phone PR number is added when slice 7 merges.
+
+### Prompt 13 (Refine)
+
+- What I said:
+
+  > approve cuts 1-4 and A. Not B: Plan our trip, Nudge and the evals all ship today. This is the only build day; there is no work tomorrow.
+  >
+  > Go-live target 9:30 PM, hard stop 10:30 PM, tag v1.0.0 tonight.
+  >
+  > Priority order, because anything unfinished at 10:30 is dropped:
+  > 1. Approve #9, host room (#10), join and pay.
+  > 2. AI client, guard and moderation.
+  > 3. Engineer view and kill switch.
+  > 4. Seed, cleanup and DEMO.md (I rehearse from it tomorrow).
+  > 5. Plan our trip and Nudge with evals.
+  > 6. README and release docs.
+  >
+  > Safety rule: an AI feature merges only with attack evals at 100% and its fresh review done. If Plan or Nudge is not there by 10:00 PM, it ships with the kill switch OFF and hidden from the host screen, the README says so honestly, and it goes to ROADMAP.md. Never rush an AI PR past its review.
+  >
+  > Build time in the README, all from git, nothing estimated: build start 1:28 PM PKT (first prompt), end time (v1.0.0 tag), total elapsed. One honest line: environment setup (Node, GitHub, Supabase, Vercel) happened before 1:28 PM, and short breaks are included in the elapsed time.
+  >
+  > Playwright: my global hook blocks it. Tell me exactly which hook and what to change so it runs in this repo only. Do not edit my global settings yourself.
+  >
+  > Log this as the next prompt.
+
+- Why: the 5:00 PM status showed about 4h15m of work against 3h left.
+- What changed: docs/PLAN.md (new go-live, priority order, cuts), docs/DECISIONS.md, docs/ROADMAP.md
+- PR: #10

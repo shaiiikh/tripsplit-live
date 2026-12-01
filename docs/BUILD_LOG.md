@@ -84,3 +84,18 @@ Build started: 1:28 PM PKT, Tuesday 1 December 2026.
   - The projector is forced dark.
 - What broke: the owner's tint (#19B37B) with white text is 2.7:1, and Apple's default secondary label is 3.5:1; both fail WCAG AA. The contrast test caught every failure before anything shipped. Each failing pair uses a darker value, and all 38 checks pass with the ratios listed in DECISIONS.md.
 - Also verified (Prompt 11): all three pinned SHAs are official, tagged and on their repo's `main`; details in REVIEWS.md.
+
+## Slice 6: host room (PR #10)
+
+- Asked for: the projector screen: PIN gate, trip setup, QR code and room code, live friends list, live totals, the money chart, moderation, and close and reset.
+- Built:
+  - Host sessions with hashed tokens and an app-wide PIN failure limit.
+  - Server actions for every host control.
+  - A host-only snapshot endpoint, kept live by the Realtime ping with a debounce, a polling fallback and a "Reconnecting" banner.
+  - The QR code drawn from its module matrix, the friends grid with spring inserts, count-up totals and CSS bar chart, and a moderation tray.
+- Verified on local Supabase: the snapshot returned approved friends, the waiting names with their guard labels, exact shares (135,001 + 135,000 = 270,001) and no ids. Without a host session it answers 401.
+- What broke: nothing at runtime. The risk was the dev server writing to the production database, because `.env.local` holds production keys. A git-ignored `.env.development.local` now points development at local Supabase.
+- Correction (Prompt 9): the phone test of `/design` recorded after PR #6 did not happen. The owner sent a template message by mistake. The preview was returning "Internal Server Error" at the time, because Vercel had no environment variables yet. The row is removed from DEVICES.md.
+  - Lesson: a green "Vercel build" check only proves the app compiled, not that pages work. Every page reads Supabase settings at request time, so a deploy with no env vars builds fine and then fails for every visitor.
+  - A device result is only logged with the real model and browser, from a page that actually loaded.
+- What broke: CI never ran on PR #9's fix commit. GitHub does not run `pull_request` workflows while a PR has merge conflicts, and the docs conflicted with PR #8. Merging `main` into the branch cleared it, and CI passed. Lesson: when a PR's checks go quiet, check `mergeable` first.

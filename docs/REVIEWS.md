@@ -123,3 +123,24 @@ Nothing needed fixing. The editor warning comes from the VS Code extension faili
 | 8 | The projector skeleton used the laptop's theme; hairlines were too faint at 1x | Fixed: a `.theme-dark` skeleton rule, and 0.5 px only at 2x or more. |
 | 9 | 18% fills, buttons not full width by default, double-indented errors, an off-scale padding | Fixed: 15% fills, `block` on by default, single indent, spacer element. Arbitrary values documented. |
 | 10 | `prefers-reduced-transparency` support in Safari unconfirmed | Documented in DECISIONS. |
+
+## PR #10: host room
+
+- Verification:
+  - Checked on local Supabase: the snapshot returns approved friends, masked pending names, exact shares (135,001 + 135,000), and fun facts (fastest to join, first to pay, most generous).
+  - Without a session it answers 401; when the database fails it answers 503.
+  - Lint, typecheck, unit tests and build pass (output in the PR).
+- Fresh review, round 1: 10 findings, all fixed.
+
+| # | Finding | Outcome |
+|---|---|---|
+| 1 | After one "Edit trip" save, the snapshot fetch looped forever | Fixed: each result is handled once (ref), and the form remounts each time the sheet opens. |
+| 2 | A database hiccup counted as "not host" and logged the projector out | Fixed: `isHost` throws on error and the route answers 503; only a real 401 reloads. |
+| 3 | The PIN limit was check-then-count and failed open | Fixed: every attempt is counted first with `hit_rate_limit`, which fails closed; a weak `HOST_PIN` is logged. |
+| 4 | An older snapshot could overwrite a newer one; updates waited 500 ms | Fixed: lower versions of the same room are ignored; the first ping refreshes at once, then throttles. |
+| 5 | The QR code had about 1.5 modules of white border | Fixed: a 4-module quiet zone on a white background. |
+| 6 | 60 friends did not fit on 1920x1080 | Fixed: compact cards above 24 friends, and a denser grid on wide screens. |
+| 7 | Index-based keys re-animated rows after a hide | Fixed: stable keys from name, emoji and occurrence. |
+| 8 | Unchecked names showed in clear on the projector | Fixed: masked until the host taps "Show". |
+| 9 | "Edit trip" reported success on a closed room; expiry never refreshed the screen | Fixed: the update checks the row count and that the room is unexpired; the hook refreshes at `expires_at`. |
+| 10 | Reset was not atomic and flooded Realtime; login and page crashes showed raw errors | Fixed: `reset_room()` (PR #8); the login has a try/catch; `app/host/error.tsx` shows a friendly screen. |

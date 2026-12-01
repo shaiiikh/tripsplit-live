@@ -1,0 +1,153 @@
+"use client";
+// The projector dashboard, always dark: the trip header with big count-up numbers and a
+// progress bar, positive fun facts and the friends grid on the left; the QR code and room
+// code (always visible), the money donut, waiting names and room controls on the right.
+import { useState, useTransition } from "react";
+import { BottomSheet } from "@/components/ui/bottom-sheet";
+import { Button } from "@/components/ui/button";
+import { Banner, ErrorState, Skeleton } from "@/components/ui/states";
+import { closeRoom, resetRoom, type ActionResult } from "./host-actions";
+import { FriendsGrid } from "./friends-grid";
+import { FunFacts } from "./fun-facts";
+import { JoinQr } from "./join-qr";
+import { ModerationTray } from "./moderation-tray";
+import { MoneyDonut } from "./money-donut";
+import { RoomTotals } from "./room-totals";
+import { TripSetupForm } from "./trip-setup-form";
+import { useHostSnapshot } from "./use-host-snapshot";
+
+type Confirm = "close" | "reset" | null;
+
+function Frame({ children }: { children: React.ReactNode }) {
+  return <div className="theme-dark min-h-dvh bg-bg text-text">{children}</div>;
+}
+
+export function HostDashboard() {
+  const { load, connection, refresh } = useHostSnapshot();
+  const [editing, setEditing] = useState(false);
+  const [editKey, setEditKey] = useState(0);
+  const [confirm, setConfirm] = useState<Confirm>(null);
+  const [actionError, setActionError] = useState<string | null>(null);
+  const [busy, startTransition] = useTransition();
+
+  if (load.status === "loading") {
+    return (
+      <Frame>
+        <div className="grid grid-cols-[1fr_24rem] gap-6 p-8">
+          <div className="flex flex-col gap-6">
+            <Skeleton className="h-64 rounded-card" />
+            <Skeleton className="h-96 rounded-card" />
+          </div>
+          <Skeleton className="h-[40rem] rounded-card" />
+        </div>
+      </Frame>
+    );
+  }
+
+  if (load.status === "error") {
+    return (
+      <Frame>
+        <div className="p-8">
+          <ErrorState title="Couldn't load the room" body="Check the connection and try again." action={<Button block={false} onClick={() => void refresh()}>Try again</Button>} />
+        </div>
+      </Frame>
+    );
+  }
+
+  const snapshot = load.snapshot;
+  if (!snapshot) {
+    return (
+      <Frame>
+        <div className="mx-auto flex max-w-xl flex-col gap-6 p-8">
+          <h1 className="text-large-title">Set up the trip</h1>
+          <TripSetupForm onDone={() => void refresh()} />
+        </div>
+      </Frame>
+    );
+  }
+
+  const { state, money, pending, roomId, facts } = snapshot;
+  const closed = state.status === "closed";
+
+  function run(action: () => Promise<ActionResult>) {
+    startTransition(async () => {
+      const result = await action();
+      setActionError(result.ok ? null : result.error);
+      setConfirm(null);
+      void refresh();
+    });
+  }
+
+  return (
+    <Frame>
+      <main className="grid grid-cols-[1fr_24rem] gap-6 p-6 2xl:grid-cols-[1fr_26rem]">
+        <div className="flex min-w-0 flex-col gap-4">
+          <h1 className="sr-only">{state.destination} trip</h1>
+          {connection === "reconnecting" && <Banner>Reconnecting… the screen refreshes every few seconds until the live link is back.</Banner>}
+          {actionError && <Banner tone="danger">{actionError}</Banner>}
+          {closed && <Banner tone="danger">This room is closed. Totals are final and nobody can join or pay.</Banner>}
+          <RoomTotals state={state} money={money} closed={closed} />
+          <FunFacts facts={facts} />
+          <FriendsGrid friends={state.friends} money={money.friends} />
+        </div>
+
+        <aside className="flex flex-col gap-4">
+          {!closed && <JoinQr code={state.code} />}
+          <MoneyDonut state={state} />
+          <ModerationTray roomId={roomId} pending={pending} onChange={() => void refresh()} />
+          <div className="flex flex-wrap gap-2">
+            <Button
+              block={false}
+              variant="secondary"
+              disabled={closed}
+              onClick={() => {
+                setEditKey((k) => k + 1);
+                setEditing(true);
+              }}
+            >
+              Edit trip
+            </Button>
+            <Button block={false} variant="secondary" disabled={closed} onClick={() => setConfirm("close")}>
+              Close room
+            </Button>
+            <Button block={false} variant="destructive" onClick={() => setConfirm("reset")}>
+              Reset room
+            </Button>
+          </div>
+        </aside>
+      </main>
+
+      <BottomSheet open={editing} onClose={() => setEditing(false)} title="Edit trip">
+        <TripSetupForm
+          key={editKey}
+          roomId={roomId}
+          current={state}
+          onDone={() => {
+            setEditing(false);
+            void refresh();
+          }}
+        />
+      </BottomSheet>
+
+      <BottomSheet open={confirm !== null} onClose={() => setConfirm(null)} title={confirm === "reset" ? "Reset the room?" : "Close the room?"}>
+        <div className="flex flex-col gap-4">
+          <p className="text-body text-muted">
+            {confirm === "reset"
+              ? "This deletes every friend, payment and AI result in this room and restarts its 3-hour clock. The trip setup stays."
+              : "Nobody can join or pay after this. Totals stay on screen. You can still hide names."}
+          </p>
+          <Button
+            variant="destructive"
+            capsule
+            className="sm:w-full"
+            busy={busy}
+            busyLabel={confirm === "reset" ? "Resetting…" : "Closing…"}
+            onClick={() => run(() => (confirm === "reset" ? resetRoom(roomId) : closeRoom(roomId)))}
+          >
+            {confirm === "reset" ? "Reset room" : "Close room"}
+          </Button>
+        </div>
+      </BottomSheet>
+    </Frame>
+  );
+}
