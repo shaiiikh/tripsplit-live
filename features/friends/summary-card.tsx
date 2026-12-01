@@ -21,7 +21,7 @@ export function SummaryCard({ me, action }: { me: PhoneMe; action?: ReactNode })
           {paidUp && <CircleCheck aria-hidden className="size-4 text-success-text" />}
           {paidUp ? "You're all paid up" : me.provisional ? "Your share (once approved)" : "You still owe"}
         </p>
-        <p className={cn("money text-[3rem] font-bold leading-none tracking-tight", paidUp ? "text-success-text" : "text-danger-text")}>
+        <p className={cn("money text-[2.5rem] font-bold leading-none tracking-tight", paidUp ? "text-success-text" : "text-danger-text")}>
           Rs {formatPkr(paidUp ? me.paidPkr : me.owedPkr)}
         </p>
         <p className="text-subhead text-muted">{paidUp ? "Thank you! Your share is covered." : saving}</p>

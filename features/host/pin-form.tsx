@@ -15,8 +15,8 @@ export function PinForm() {
       <Brand size="lg" />
       <form action={action} className="flex flex-col gap-5">
         <div className="flex flex-col gap-1 px-1">
-          <h1 className="text-large-title">Host sign in</h1>
-          <p className="text-body text-muted">Enter your host PIN to plan a trip and invite friends.</p>
+          <h1 className="text-title1 font-bold">Host sign in</h1>
+          <p className="text-subhead text-muted">Enter your host PIN to plan a trip and invite friends.</p>
         </div>
         <FieldGroup>
           <Field

@@ -16,7 +16,7 @@ export default function Home() {
       </div>
       <div className="flex flex-col gap-3">
         <Brand size="lg" />
-        <p className="text-title3 text-muted">Plan the trip together, see everyone&apos;s share, and watch it fill up live.</p>
+        <p className="text-body text-muted">Plan the trip together, see everyone&apos;s share, and watch it fill up live.</p>
       </div>
       <div className="flex flex-col gap-3">
         <Link href="/j" className="inline-flex min-h-button items-center justify-center rounded-full bg-accent px-6 text-headline text-on-accent press">
