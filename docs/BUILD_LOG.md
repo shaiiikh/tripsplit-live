@@ -57,3 +57,13 @@ Build started: 1:28 PM PKT, Tuesday 1 December 2026.
   - A `/design` preview page.
 - Removed 7 starter components and 7 packages the app no longer needs.
 - What broke: nothing failed, but one trap was found before it bit. `tailwind-merge` treats `text-text` (colour) and `text-display` (size) as the same kind of class and silently drops one. So `cn()` no longer merges classes.
+
+## Slice 5: money maths (PR #7)
+
+- Asked for: unit-tested money maths, including zero friends, zero months, uneven splits and whole-rupee rounding, so the split always adds up exactly to the total.
+- Built:
+  - `splitShares`, `roomMoney`, `monthlySaving` and `paymentStatus` in `lib/money/split.ts`.
+  - `parseAmount` for every odd amount a student might paste.
+  - 61 tests, including a randomised check over 1,000 rooms.
+- What broke: switching to this branch while the design-system PR was open left `node_modules` out of step with the code: the design branch had removed packages that `main` still imports. Typecheck failed for reasons unrelated to this slice. Lesson: after changing dependencies on one branch, run `npm ci` when moving to another.
+- What broke: the fresh review found that the Arabic decimal separator (٫) was being deleted like a comma, so "۱۲٫۵۰" (12.50) became Rs 1,250, 100 times too much. It also found "1.000" accepted as Rs 1. Both now fail with a clear message. Lesson: a character can look like punctuation and still carry meaning.

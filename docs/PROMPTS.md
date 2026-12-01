@@ -128,3 +128,19 @@ The owner called this "Prompt 6". It is numbered 7 because Prompt 6 was already 
 - Why: the build was running about 30 minutes behind plan, and cuts must be the owner's decision.
 - What changed: no files; a 5:00 PM status check was scheduled in the session.
 - PR: none (process only)
+
+### Prompt 8 (Verify)
+
+The owner called this "Prompt 7". It is numbered 8 because Prompt 7 was already logged.
+
+- What I said:
+
+  > approved #6
+  > Tested /design on my phone: [phone model, e.g. iPhone 13 / Redmi Note 12], light and dark mode, the sheet keyboard and the swipe all work. Log my device test result in docs/DEVICES.md.
+  >
+  > After #6 merges, merge Dependabot PR #5 once its CI is green on the updated main. Then open PR #7.
+  > Log this as Prompt 7.
+
+- Why: the bottom sheet's keyboard and swipe behaviour could only be confirmed on a real phone.
+- What changed: docs/DEVICES.md (new). The device model was left as a template placeholder in the message, so it is recorded as "not stated" until the owner fills it in.
+- PR: #7
